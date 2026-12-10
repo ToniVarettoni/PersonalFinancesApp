@@ -1,0 +1,329 @@
+package com.example.personalfinanceapp.ui.expense;
+
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Environment;
+import android.text.Editable;
+import android.text.TextUtils;
+import android.text.TextWatcher;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.ImageView;
+import android.widget.Spinner;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
+
+import com.bumptech.glide.Glide;
+import com.example.personalfinanceapp.R;
+import com.example.personalfinanceapp.data.local.FinanceRepository;
+import com.example.personalfinanceapp.data.local.SessionManager;
+import com.example.personalfinanceapp.data.model.Expense;
+import com.example.personalfinanceapp.data.remote.FrankfurterResponse;
+import com.example.personalfinanceapp.data.remote.RetrofitClient;
+import com.example.personalfinanceapp.util.CurrencyUtils;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.textfield.TextInputEditText;
+
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+/**
+ * Pantalla para registrar un gasto con conversión multidivisa y adjunto de imagen (galería o cámara).
+ */
+public class AddExpenseActivity extends AppCompatActivity {
+
+    private TextInputEditText etTitle;
+    private TextInputEditText etAmount;
+    private TextInputEditText etDescription;
+    private Spinner spCurrency;
+    private Spinner spCategory;
+    private TextView tvConversionPreview;
+    private ImageView ivReceiptPreview;
+
+    private FinanceRepository repository;
+    private SessionManager sessionManager;
+
+    private Uri selectedImageUri;
+    private Uri pendingCameraUri;
+
+    private final ActivityResultLauncher<String[]> galleryLauncher =
+            registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) {
+                    try {
+                        getContentResolver().takePersistableUriPermission(
+                                uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    } catch (SecurityException ignored) {
+                        // Algunos proveedores no soportan permisos persistentes.
+                    }
+                    selectedImageUri = uri;
+                    showReceiptPreview(uri);
+                }
+            });
+
+    private final ActivityResultLauncher<Uri> cameraLauncher =
+            registerForActivityResult(new ActivityResultContracts.TakePicture(), success -> {
+                if (success && pendingCameraUri != null) {
+                    selectedImageUri = pendingCameraUri;
+                    showReceiptPreview(pendingCameraUri);
+                }
+            });
+
+    private final ActivityResultLauncher<String> cameraPermissionLauncher =
+            registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+                if (granted) {
+                    launchCamera();
+                } else {
+                    Toast.makeText(this, "Permiso de cámara denegado", Toast.LENGTH_SHORT).show();
+                }
+            });
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_add_expense);
+
+        repository = new FinanceRepository(this);
+        sessionManager = new SessionManager(this);
+
+        bindViews();
+        setupSpinners();
+        setupListeners();
+    }
+
+    private void bindViews() {
+        etTitle = findViewById(R.id.etExpenseTitle);
+        etAmount = findViewById(R.id.etExpenseAmount);
+        etDescription = findViewById(R.id.etExpenseDescription);
+        spCurrency = findViewById(R.id.spExpenseCurrency);
+        spCategory = findViewById(R.id.spExpenseCategory);
+        tvConversionPreview = findViewById(R.id.tvConversionPreview);
+        ivReceiptPreview = findViewById(R.id.ivReceiptPreview);
+    }
+
+    private void setupSpinners() {
+        ArrayAdapter<String> currencyAdapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_item, CurrencyUtils.SUPPORTED_CURRENCIES);
+        currencyAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spCurrency.setAdapter(currencyAdapter);
+
+        int baseIndex = CurrencyUtils.SUPPORTED_CURRENCIES.indexOf(sessionManager.getBaseCurrency());
+        if (baseIndex >= 0) {
+            spCurrency.setSelection(baseIndex);
+        }
+
+        ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(
+                this, android.R.layout.simple_spinner_item, CurrencyUtils.EXPENSE_CATEGORIES);
+        categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spCategory.setAdapter(categoryAdapter);
+    }
+
+    private void setupListeners() {
+        MaterialButton btnPickGallery = findViewById(R.id.btnPickGallery);
+        MaterialButton btnTakePhoto = findViewById(R.id.btnTakePhoto);
+        MaterialButton btnSaveExpense = findViewById(R.id.btnSaveExpense);
+
+        btnPickGallery.setOnClickListener(v -> galleryLauncher.launch(new String[]{"image/*"}));
+        btnTakePhoto.setOnClickListener(v -> checkCameraPermissionAndLaunch());
+        btnSaveExpense.setOnClickListener(v -> saveExpense());
+
+        etAmount.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                updateConversionPreview();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+
+        spCurrency.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                updateConversionPreview();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+    }
+
+    private void updateConversionPreview() {
+        String raw = etAmount.getText() != null ? etAmount.getText().toString().trim() : "";
+        if (raw.isEmpty()) {
+            tvConversionPreview.setText("");
+            return;
+        }
+        try {
+            double amount = Double.parseDouble(raw);
+            String selectedCurrency = (String) spCurrency.getSelectedItem();
+            String baseCurrency = sessionManager.getBaseCurrency();
+            double converted = repository.convertToBaseCurrency(amount, selectedCurrency, baseCurrency);
+            if (converted >= 0) {
+                tvConversionPreview.setText("Equivalente: " + CurrencyUtils.formatAmount(converted, baseCurrency));
+            } else {
+                tvConversionPreview.setText("Se consultará la tasa de cambio al guardar");
+            }
+        } catch (NumberFormatException e) {
+            tvConversionPreview.setText("");
+        }
+    }
+
+    private void checkCameraPermissionAndLaunch() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+                == PackageManager.PERMISSION_GRANTED) {
+            launchCamera();
+        } else {
+            cameraPermissionLauncher.launch(Manifest.permission.CAMERA);
+        }
+    }
+
+    private void launchCamera() {
+        try {
+            File storageDir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+            String timeStamp = new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date());
+            File imageFile = File.createTempFile("RECEIPT_" + timeStamp + "_", ".jpg", storageDir);
+            pendingCameraUri = FileProvider.getUriForFile(
+                    this, getPackageName() + ".fileprovider", imageFile);
+            cameraLauncher.launch(pendingCameraUri);
+        } catch (IOException e) {
+            Toast.makeText(this, "No se pudo crear archivo de imagen", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void showReceiptPreview(Uri uri) {
+        ivReceiptPreview.setVisibility(View.VISIBLE);
+        Glide.with(this)
+                .load(uri)
+                .centerCrop()
+                .into(ivReceiptPreview);
+    }
+
+    private void saveExpense() {
+        String title = etTitle.getText() != null ? etTitle.getText().toString().trim() : "";
+        String rawAmount = etAmount.getText() != null ? etAmount.getText().toString().trim() : "";
+        String description = etDescription.getText() != null ? etDescription.getText().toString().trim() : "";
+        String currency = (String) spCurrency.getSelectedItem();
+        String category = (String) spCategory.getSelectedItem();
+        String baseCurrency = sessionManager.getBaseCurrency();
+
+        if (TextUtils.isEmpty(title) || TextUtils.isEmpty(rawAmount)) {
+            Toast.makeText(this, "Ingresa nombre y monto", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        double amountOriginal;
+        try {
+            amountOriginal = Double.parseDouble(rawAmount);
+            if (amountOriginal <= 0) {
+                Toast.makeText(this, "El monto debe ser mayor a 0", Toast.LENGTH_SHORT).show();
+                return;
+            }
+        } catch (NumberFormatException e) {
+            Toast.makeText(this, "Monto inválido", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        double converted = repository.convertToBaseCurrency(amountOriginal, currency, baseCurrency);
+        if (converted >= 0) {
+            persistExpense(title, amountOriginal, currency, converted, category, description);
+        } else {
+            fetchRateFromApiAndPersist(title, amountOriginal, currency, category, description, baseCurrency);
+        }
+    }
+
+    private void fetchRateFromApiAndPersist(
+            String title, double amountOriginal, String currency,
+            String category, String description, String baseCurrency) {
+
+        Toast.makeText(this, "Obteniendo tasa de cambio...", Toast.LENGTH_SHORT).show();
+        RetrofitClient.getFrankfurterService()
+                .getLatestRates(baseCurrency)
+                .enqueue(new Callback<FrankfurterResponse>() {
+                    @Override
+                    public void onResponse(@NonNull Call<FrankfurterResponse> call,
+                                           @NonNull Response<FrankfurterResponse> response) {
+                        if (response.isSuccessful() && response.body() != null
+                                && response.body().getRates() != null) {
+                            Map<String, Double> ratesToBase = new HashMap<>();
+                            ratesToBase.put(baseCurrency, 1.0);
+                            for (Map.Entry<String, Double> entry : response.body().getRates().entrySet()) {
+                                if (entry.getValue() != null && entry.getValue() > 0) {
+                                    ratesToBase.put(entry.getKey().toUpperCase(Locale.ROOT), 1.0 / entry.getValue());
+                                }
+                            }
+                            repository.saveExchangeRates(ratesToBase, System.currentTimeMillis());
+
+                            double converted = repository.convertToBaseCurrency(
+                                    amountOriginal, currency, baseCurrency);
+                            if (converted < 0) {
+                                converted = amountOriginal;
+                            }
+                            persistExpense(title, amountOriginal, currency, converted, category, description);
+                        } else {
+                            Toast.makeText(AddExpenseActivity.this,
+                                    "No se pudo obtener la tasa; usando monto original",
+                                    Toast.LENGTH_SHORT).show();
+                            persistExpense(title, amountOriginal, currency, amountOriginal, category, description);
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(@NonNull Call<FrankfurterResponse> call, @NonNull Throwable t) {
+                        Toast.makeText(AddExpenseActivity.this,
+                                "Sin conexión; usando monto original", Toast.LENGTH_SHORT).show();
+                        persistExpense(title, amountOriginal, currency, amountOriginal, category, description);
+                    }
+                });
+    }
+
+    private void persistExpense(
+            String title, double amountOriginal, String currency,
+            double amountConverted, String category, String description) {
+
+        Expense expense = new Expense();
+        expense.setUserId(sessionManager.getUserId());
+        expense.setTitle(title);
+        expense.setAmountOriginal(amountOriginal);
+        expense.setCurrencyCode(currency);
+        expense.setAmountConverted(amountConverted);
+        expense.setCategory(category);
+        expense.setDescription(description.isEmpty() ? null : description);
+        expense.setImageUri(selectedImageUri != null ? selectedImageUri.toString() : null);
+        expense.setDateTimestamp(System.currentTimeMillis());
+        expense.setRecurring(false);
+
+        long id = repository.addExpense(expense);
+        if (id > 0) {
+            Toast.makeText(this, "Gasto guardado", Toast.LENGTH_SHORT).show();
+            finish();
+        } else {
+            Toast.makeText(this, "Error al guardar el gasto", Toast.LENGTH_SHORT).show();
+        }
+    }
+}
