@@ -14,6 +14,7 @@ import com.example.personalfinanceapp.R;
 import com.example.personalfinanceapp.data.local.FinanceRepository;
 import com.example.personalfinanceapp.data.local.SessionManager;
 import com.example.personalfinanceapp.data.model.Expense;
+import com.example.personalfinanceapp.data.model.MonthlyBudget;
 import com.example.personalfinanceapp.data.model.RecurringExpense;
 import com.example.personalfinanceapp.util.CurrencyUtils;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -140,7 +141,17 @@ public class RecurringExpensesActivity extends AppCompatActivity {
             return;
         }
 
+        String monthYear = FinanceRepository.getCurrentMonthYearKey();
+        MonthlyBudget budget = repository.getMonthlyBudget(userId, monthYear);
+        double totalBudget = budget != null ? budget.getTotalAmount() : 0.0;
+        if (totalBudget <= 0) {
+            Toast.makeText(this, "Define un presupuesto mensual antes de aplicar gastos.", Toast.LENGTH_LONG).show();
+            return;
+        }
+        double available = totalBudget - repository.getCurrentMonthSpent(userId);
+
         int appliedCount = 0;
+        int skippedByLimit = 0;
         for (RecurringExpense item : activeList) {
             if (repository.isRecurringAppliedThisMonth(userId, item.getTitle())) {
                 continue;
@@ -149,6 +160,11 @@ public class RecurringExpensesActivity extends AppCompatActivity {
                     item.getAmountOriginal(), item.getCurrencyCode(), baseCurrency);
             if (converted < 0) {
                 converted = item.getAmountOriginal();
+            }
+
+            if (converted > available + 0.001) {
+                skippedByLimit++;
+                continue;
             }
 
             Expense expense = new Expense();
@@ -163,14 +179,21 @@ public class RecurringExpensesActivity extends AppCompatActivity {
             expense.setRecurring(true);
 
             repository.addExpense(expense);
+            available -= converted;
             appliedCount++;
         }
 
-        Toast.makeText(this,
-                appliedCount > 0
-                        ? "Se aplicaron " + appliedCount + " gastos recurrentes al mes"
-                        : "Todos los gastos recurrentes ya estaban aplicados este mes",
-                Toast.LENGTH_SHORT).show();
+        String msg;
+        if (appliedCount > 0 && skippedByLimit == 0) {
+            msg = "Se aplicaron " + appliedCount + " gastos recurrentes al mes";
+        } else if (appliedCount > 0) {
+            msg = "Se aplicaron " + appliedCount + " gastos; " + skippedByLimit + " omitidos por superar el saldo disponible";
+        } else if (skippedByLimit > 0) {
+            msg = "Saldo disponible insuficiente para aplicar los gastos recurrentes";
+        } else {
+            msg = "Todos los gastos recurrentes ya estaban aplicados este mes";
+        }
+        Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
     }
 
     private void loadRecurringList() {

@@ -29,6 +29,7 @@ import com.example.personalfinanceapp.R;
 import com.example.personalfinanceapp.data.local.FinanceRepository;
 import com.example.personalfinanceapp.data.local.SessionManager;
 import com.example.personalfinanceapp.data.model.Expense;
+import com.example.personalfinanceapp.data.model.MonthlyBudget;
 import com.example.personalfinanceapp.data.remote.FrankfurterResponse;
 import com.example.personalfinanceapp.data.remote.RetrofitClient;
 import com.example.personalfinanceapp.util.CurrencyUtils;
@@ -348,6 +349,39 @@ public class AddExpenseActivity extends AppCompatActivity {
     private void persistExpense(
             String title, double amountOriginal, String currency,
             double amountConverted, String category, String description) {
+
+        long userId = sessionManager.getUserId();
+        String baseCurrency = sessionManager.getBaseCurrency();
+        String monthYear = FinanceRepository.getCurrentMonthYearKey();
+        MonthlyBudget budget = repository.getMonthlyBudget(userId, monthYear);
+        double totalBudget = budget != null ? budget.getTotalAmount() : 0.0;
+        double currentSpent = repository.getCurrentMonthSpent(userId);
+        double available = totalBudget - currentSpent;
+
+        if (editingExpense != null) {
+            long[] bounds = FinanceRepository.getCurrentMonthBounds();
+            if (editingExpense.getDateTimestamp() >= bounds[0]
+                    && editingExpense.getDateTimestamp() < bounds[1]) {
+                available += editingExpense.getAmountConverted();
+            }
+        }
+
+        if (totalBudget <= 0) {
+            Toast.makeText(this,
+                    "Define un presupuesto mensual antes de registrar gastos.",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        if (amountConverted > available + 0.001) {
+            Toast.makeText(this,
+                    "Saldo insuficiente. El gasto ("
+                            + CurrencyUtils.formatAmount(amountConverted, baseCurrency)
+                            + ") supera tu saldo disponible ("
+                            + CurrencyUtils.formatAmount(Math.max(0.0, available), baseCurrency) + ").",
+                    Toast.LENGTH_LONG).show();
+            return;
+        }
 
         if (editingExpense != null) {
             editingExpense.setTitle(title);
