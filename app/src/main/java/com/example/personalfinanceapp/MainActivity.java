@@ -3,11 +3,13 @@ package com.example.personalfinanceapp;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -19,6 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
 
 import com.example.personalfinanceapp.data.local.FinanceRepository;
 import com.example.personalfinanceapp.data.local.SessionManager;
@@ -120,13 +123,7 @@ public class MainActivity extends AppCompatActivity {
             Toast.makeText(this, "Sincronizando tasas de cambio...", Toast.LENGTH_SHORT).show();
         });
 
-        btnLogout.setOnClickListener(v -> {
-            sessionManager.clearSession();
-            Intent intent = new Intent(this, LoginActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-            finish();
-        });
+        btnLogout.setOnClickListener(v -> showLogoutConfirmationDialog());
 
         btnNavAddExpense.setOnClickListener(v ->
                 startActivity(new Intent(this, AddExpenseActivity.class)));
@@ -182,6 +179,33 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void showLogoutConfirmationDialog() {
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("Cerrar sesión")
+                .setMessage("Estás por cerrar sesión. ¿Deseas continuar?")
+                .setPositiveButton("Cerrar sesión", (d, which) -> {
+                    sessionManager.clearSession();
+                    Intent intent = new Intent(this, LoginActivity.class);
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    startActivity(intent);
+                    finish();
+                })
+                .setNegativeButton("Cancelar", null)
+                .create();
+
+        dialog.setOnShowListener(d -> {
+            Button positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+            if (positiveButton != null) {
+                int red = ContextCompat.getColor(this, R.color.danger);
+                int white = ContextCompat.getColor(this, R.color.white);
+                ViewCompat.setBackgroundTintList(positiveButton, ColorStateList.valueOf(red));
+                positiveButton.setBackgroundColor(red);
+                positiveButton.setTextColor(white);
+            }
+        });
+        dialog.show();
     }
 
     private void showEditBudgetDialog() {
