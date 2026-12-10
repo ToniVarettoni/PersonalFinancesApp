@@ -32,6 +32,7 @@ import com.example.personalfinanceapp.data.model.Expense;
 import com.example.personalfinanceapp.data.remote.FrankfurterResponse;
 import com.example.personalfinanceapp.data.remote.RetrofitClient;
 import com.example.personalfinanceapp.util.CurrencyUtils;
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -52,6 +53,8 @@ import retrofit2.Response;
  */
 public class AddExpenseActivity extends AppCompatActivity {
 
+    public static final String EXTRA_EXPENSE_ID = "expense_id";
+
     private TextInputEditText etTitle;
     private TextInputEditText etAmount;
     private TextInputEditText etDescription;
@@ -59,10 +62,12 @@ public class AddExpenseActivity extends AppCompatActivity {
     private Spinner spCategory;
     private TextView tvConversionPreview;
     private ImageView ivReceiptPreview;
+    private MaterialButton btnSaveExpense;
 
     private FinanceRepository repository;
     private SessionManager sessionManager;
 
+    private Expense editingExpense;
     private Uri selectedImageUri;
     private Uri pendingCameraUri;
 
@@ -105,9 +110,47 @@ public class AddExpenseActivity extends AppCompatActivity {
         repository = new FinanceRepository(this);
         sessionManager = new SessionManager(this);
 
+        MaterialToolbar toolbar = findViewById(R.id.toolbarAddExpense);
+        toolbar.setNavigationOnClickListener(v -> finish());
+
         bindViews();
         setupSpinners();
         setupListeners();
+        loadExpenseForEditIfPresent(toolbar);
+    }
+
+    private void loadExpenseForEditIfPresent(MaterialToolbar toolbar) {
+        long expenseId = getIntent().getLongExtra(EXTRA_EXPENSE_ID, -1L);
+        if (expenseId <= 0) {
+            return;
+        }
+        editingExpense = repository.getExpenseById(expenseId);
+        if (editingExpense == null) {
+            return;
+        }
+
+        toolbar.setTitle("Editar Gasto");
+        btnSaveExpense.setText("Actualizar Gasto");
+
+        etTitle.setText(editingExpense.getTitle());
+        etAmount.setText(String.valueOf(editingExpense.getAmountOriginal()));
+        if (editingExpense.getDescription() != null) {
+            etDescription.setText(editingExpense.getDescription());
+        }
+
+        int currencyIndex = CurrencyUtils.SUPPORTED_CURRENCIES.indexOf(editingExpense.getCurrencyCode());
+        if (currencyIndex >= 0) {
+            spCurrency.setSelection(currencyIndex);
+        }
+        int categoryIndex = CurrencyUtils.EXPENSE_CATEGORIES.indexOf(editingExpense.getCategory());
+        if (categoryIndex >= 0) {
+            spCategory.setSelection(categoryIndex);
+        }
+        if (editingExpense.getImageUri() != null && !editingExpense.getImageUri().isEmpty()) {
+            selectedImageUri = Uri.parse(editingExpense.getImageUri());
+            showReceiptPreview(selectedImageUri);
+        }
+        updateConversionPreview();
     }
 
     private void bindViews() {
@@ -118,6 +161,7 @@ public class AddExpenseActivity extends AppCompatActivity {
         spCategory = findViewById(R.id.spExpenseCategory);
         tvConversionPreview = findViewById(R.id.tvConversionPreview);
         ivReceiptPreview = findViewById(R.id.ivReceiptPreview);
+        btnSaveExpense = findViewById(R.id.btnSaveExpense);
     }
 
     private void setupSpinners() {
@@ -140,7 +184,6 @@ public class AddExpenseActivity extends AppCompatActivity {
     private void setupListeners() {
         MaterialButton btnPickGallery = findViewById(R.id.btnPickGallery);
         MaterialButton btnTakePhoto = findViewById(R.id.btnTakePhoto);
-        MaterialButton btnSaveExpense = findViewById(R.id.btnSaveExpense);
 
         btnPickGallery.setOnClickListener(v -> galleryLauncher.launch(new String[]{"image/*"}));
         btnTakePhoto.setOnClickListener(v -> checkCameraPermissionAndLaunch());
@@ -305,6 +348,25 @@ public class AddExpenseActivity extends AppCompatActivity {
     private void persistExpense(
             String title, double amountOriginal, String currency,
             double amountConverted, String category, String description) {
+
+        if (editingExpense != null) {
+            editingExpense.setTitle(title);
+            editingExpense.setAmountOriginal(amountOriginal);
+            editingExpense.setCurrencyCode(currency);
+            editingExpense.setAmountConverted(amountConverted);
+            editingExpense.setCategory(category);
+            editingExpense.setDescription(description.isEmpty() ? null : description);
+            editingExpense.setImageUri(selectedImageUri != null ? selectedImageUri.toString() : null);
+
+            int updated = repository.updateExpense(editingExpense);
+            if (updated > 0) {
+                Toast.makeText(this, "Gasto actualizado", Toast.LENGTH_SHORT).show();
+                finish();
+            } else {
+                Toast.makeText(this, "Error al actualizar el gasto", Toast.LENGTH_SHORT).show();
+            }
+            return;
+        }
 
         Expense expense = new Expense();
         expense.setUserId(sessionManager.getUserId());

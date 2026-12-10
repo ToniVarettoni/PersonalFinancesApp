@@ -11,13 +11,13 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbarAnalytics"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Estadísticas y Analítica"
-            android:textColor="@color/primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:title="Estadísticas y Analítica"
+            app:titleTextColor="@color/primary" />
 
         <!-- 1. Gasto por Categoría -->
         <com.google.android.material.card.MaterialCardView

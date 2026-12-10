@@ -16,6 +16,7 @@ import com.example.personalfinanceapp.data.local.SessionManager;
 import com.example.personalfinanceapp.data.model.Expense;
 import com.example.personalfinanceapp.data.model.RecurringExpense;
 import com.example.personalfinanceapp.util.CurrencyUtils;
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.List;
@@ -42,6 +43,9 @@ public class RecurringExpensesActivity extends AppCompatActivity {
 
         repository = new FinanceRepository(this);
         sessionManager = new SessionManager(this);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbarRecurring);
+        toolbar.setNavigationOnClickListener(v -> finish());
 
         bindViews();
         setupSpinners();

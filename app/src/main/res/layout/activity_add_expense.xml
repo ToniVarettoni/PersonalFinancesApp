@@ -11,13 +11,13 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <TextView
-            android:layout_width="wrap_content"
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbarAddExpense"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Nuevo Gasto"
-            android:textColor="@color/primary"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            app:navigationIcon="@drawable/ic_arrow_back"
+            app:title="Nuevo Gasto"
+            app:titleTextColor="@color/primary" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"

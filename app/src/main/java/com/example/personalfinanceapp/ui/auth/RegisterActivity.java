@@ -15,6 +15,7 @@ import com.example.personalfinanceapp.data.local.FinanceRepository;
 import com.example.personalfinanceapp.data.local.SessionManager;
 import com.example.personalfinanceapp.util.CurrencyUtils;
 import com.example.personalfinanceapp.worker.ExchangeRateSyncWorker;
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -37,6 +38,9 @@ public class RegisterActivity extends AppCompatActivity {
 
         repository = new FinanceRepository(this);
         sessionManager = new SessionManager(this);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbarRegister);
+        toolbar.setNavigationOnClickListener(v -> finish());
 
         etName = findViewById(R.id.etRegisterName);
         etEmail = findViewById(R.id.etRegisterEmail);

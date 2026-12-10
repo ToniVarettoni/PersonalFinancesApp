@@ -13,6 +13,7 @@ import com.example.personalfinanceapp.data.local.SessionManager;
 import com.example.personalfinanceapp.data.model.ChartAggregate;
 import com.example.personalfinanceapp.data.remote.QuickChartRequest;
 import com.example.personalfinanceapp.util.ChartBuilderHelper;
+import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.List;
 
@@ -29,6 +30,9 @@ public class AnalyticsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_analytics);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbarAnalytics);
+        toolbar.setNavigationOnClickListener(v -> finish());
 
         ivChartCategory = findViewById(R.id.ivChartCategory);
         ivChartDaily = findViewById(R.id.ivChartDaily);

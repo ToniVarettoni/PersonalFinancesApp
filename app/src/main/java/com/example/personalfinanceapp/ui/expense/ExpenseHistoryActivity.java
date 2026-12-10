@@ -15,6 +15,7 @@ import com.example.personalfinanceapp.data.model.ChartAggregate;
 import com.example.personalfinanceapp.data.model.Expense;
 import com.example.personalfinanceapp.data.model.MonthlyBudget;
 import com.example.personalfinanceapp.util.CurrencyUtils;
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.List;
@@ -39,6 +40,9 @@ public class ExpenseHistoryActivity extends AppCompatActivity {
 
         repository = new FinanceRepository(this);
         sessionManager = new SessionManager(this);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbarHistory);
+        toolbar.setNavigationOnClickListener(v -> finish());
 
         lvExpenses = findViewById(R.id.lvExpenses);
         tvEmpty = findViewById(R.id.tvHistoryEmpty);

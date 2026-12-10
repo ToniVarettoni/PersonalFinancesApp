@@ -17,6 +17,7 @@ import com.example.personalfinanceapp.data.local.FinanceRepository;
 import com.example.personalfinanceapp.data.local.SessionManager;
 import com.example.personalfinanceapp.data.model.Expense;
 import com.example.personalfinanceapp.util.CurrencyUtils;
+import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 
 import java.text.SimpleDateFormat;
@@ -31,6 +32,7 @@ public class ExpenseDetailActivity extends AppCompatActivity {
     private FinanceRepository repository;
     private SessionManager sessionManager;
     private Expense expense;
+    private long expenseId;
     private final SimpleDateFormat fullDateFormat =
             new SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault());
 
@@ -39,22 +41,28 @@ public class ExpenseDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_expense_detail);
 
+        MaterialToolbar toolbar = findViewById(R.id.toolbarDetail);
+        toolbar.setNavigationOnClickListener(v -> finish());
+
         repository = new FinanceRepository(this);
         sessionManager = new SessionManager(this);
 
-        long expenseId = getIntent().getLongExtra(ExpenseHistoryActivity.EXTRA_EXPENSE_ID, -1L);
+        expenseId = getIntent().getLongExtra(ExpenseHistoryActivity.EXTRA_EXPENSE_ID, -1L);
         if (expenseId <= 0) {
             finish();
             return;
         }
+    }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
         expense = repository.getExpenseById(expenseId);
         if (expense == null) {
             Toast.makeText(this, "Gasto no encontrado", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
-
         bindExpenseDetails();
     }
 
@@ -67,6 +75,7 @@ public class ExpenseDetailActivity extends AppCompatActivity {
         TextView tvConverted = findViewById(R.id.tvDetailConvertedAmount);
         TextView tvRate = findViewById(R.id.tvDetailExchangeRate);
         TextView tvDescription = findViewById(R.id.tvDetailDescription);
+        MaterialButton btnEdit = findViewById(R.id.btnEditExpense);
         MaterialButton btnShare = findViewById(R.id.btnShareExpense);
         MaterialButton btnDelete = findViewById(R.id.btnDeleteExpense);
 
@@ -102,6 +111,11 @@ public class ExpenseDetailActivity extends AppCompatActivity {
             tvDescription.setText("Sin descripción adicional.");
         }
 
+        btnEdit.setOnClickListener(v -> {
+            Intent intent = new Intent(ExpenseDetailActivity.this, AddExpenseActivity.class);
+            intent.putExtra(AddExpenseActivity.EXTRA_EXPENSE_ID, expense.getId());
+            startActivity(intent);
+        });
         btnShare.setOnClickListener(v -> shareExpenseText(baseCurrency, rateApplied));
         btnDelete.setOnClickListener(v -> confirmDelete());
     }
