@@ -3,7 +3,6 @@ package com.example.personalfinanceapp.ui.auth;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.TextUtils;
-import android.widget.ArrayAdapter;
 import android.widget.Spinner;
 import android.widget.Toast;
 
@@ -64,18 +63,18 @@ public class RegisterActivity extends AppCompatActivity {
         String baseCurrency = (String) spCurrency.getSelectedItem();
 
         if (TextUtils.isEmpty(name) || TextUtils.isEmpty(email) || TextUtils.isEmpty(password)) {
-            Toast.makeText(this, "Todos los campos son obligatorios", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.register_toast_required_fields, Toast.LENGTH_SHORT).show();
             return;
         }
 
         if (password.length() < 4) {
-            Toast.makeText(this, "La contraseña debe tener al menos 4 caracteres", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.register_toast_password_too_short, Toast.LENGTH_SHORT).show();
             return;
         }
 
         long userId = repository.registerUser(name, email, password, baseCurrency);
         if (userId <= 0) {
-            Toast.makeText(this, "Ya existe una cuenta con ese correo", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.register_toast_email_exists, Toast.LENGTH_SHORT).show();
             return;
         }
 

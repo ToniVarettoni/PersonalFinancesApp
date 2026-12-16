@@ -1,3 +1,188 @@
 <resources>
+    <!-- App & General -->
     <string name="app_name">PersonalFinanceApp</string>
+    <string name="common_edit">Editar</string>
+    <string name="common_delete">Eliminar</string>
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_save">Guardar</string>
+    <string name="common_share">Compartir</string>
+    <string name="common_back">Volver</string>
+    <string name="common_day">Día %1$d</string>
+
+    <!-- Login Screen -->
+    <string name="login_title">Control de Gastos</string>
+    <string name="login_subtitle">Inicia sesión para gestionar tus finanzas</string>
+    <string name="login_hint_email">Correo electrónico</string>
+    <string name="login_hint_password">Contraseña</string>
+    <string name="login_cb_remember_me">Mantener sesión iniciada</string>
+    <string name="login_btn_submit">Iniciar Sesión</string>
+    <string name="login_btn_register_prompt">¿No tienes cuenta? Regístrate</string>
+    <string name="login_toast_empty_fields">Completa correo y contraseña</string>
+    <string name="login_toast_invalid_credentials">Credenciales inválidas</string>
+
+    <!-- Register Screen -->
+    <string name="register_toolbar_title">Volver</string>
+    <string name="register_title">Crear Cuenta</string>
+    <string name="register_subtitle">Configura tu perfil y moneda base</string>
+    <string name="register_hint_name">Nombre completo</string>
+    <string name="register_hint_email">Correo electrónico</string>
+    <string name="register_hint_password">Contraseña</string>
+    <string name="register_label_currency">Moneda base</string>
+    <string name="register_btn_submit">Registrarse</string>
+    <string name="register_btn_has_account">Ya tengo cuenta</string>
+    <string name="register_toast_required_fields">Todos los campos son obligatorios</string>
+    <string name="register_toast_password_too_short">La contraseña debe tener al menos 4 caracteres</string>
+    <string name="register_toast_email_exists">Ya existe una cuenta con ese correo</string>
+
+    <!-- Main Dashboard -->
+    <string name="main_welcome_user">Hola, %1$s</string>
+    <string name="main_welcome_default">Hola</string>
+    <string name="main_current_month">Mes actual</string>
+    <string name="main_period_format">Periodo: %1$s (%2$s)</string>
+    <string name="main_btn_rates">Tasas</string>
+    <string name="main_btn_logout">Salir</string>
+    <string name="main_card_budget_title">Presupuesto Mensual</string>
+    <string name="main_label_budget_total">Presupuesto</string>
+    <string name="main_label_budget_spent">Gastado</string>
+    <string name="main_label_budget_available">Disponible</string>
+    <string name="main_card_chart_title">Distribución del Presupuesto</string>
+    <string name="main_chart_content_desc">Gráfico de anillo del presupuesto</string>
+    <string name="main_btn_add_expense">Añadir Gasto</string>
+    <string name="main_btn_history">Historial</string>
+    <string name="main_btn_subscriptions">Suscripciones</string>
+    <string name="main_btn_analytics">Estadísticas</string>
+    <string name="main_btn_share_summary">Compartir Resumen Mensual</string>
+    <string name="main_toast_syncing_rates">Sincronizando tasas de cambio...</string>
+    <string name="main_logout_dialog_title">Cerrar sesión</string>
+    <string name="main_logout_dialog_msg">Estás por cerrar sesión. ¿Deseas continuar?</string>
+    <string name="main_share_summary_title">Resumen Financiero (%1$s)</string>
+    <string name="main_share_summary_budget">Presupuesto Total: %1$s</string>
+    <string name="main_share_summary_spent">Total Gastado: %1$s</string>
+    <string name="main_share_summary_available">Saldo Restante: %1$s</string>
+    <string name="main_share_summary_by_category">Gastado por categoría:</string>
+    <string name="main_share_summary_no_expenses">- Sin gastos registrados</string>
+    <string name="main_share_summary_item">- %1$s: %2$s</string>
+    <string name="main_share_chooser_title">Compartir resumen mensual</string>
+
+    <!-- Add / Edit Expense -->
+    <string name="expense_add_toolbar_title">Nuevo Gasto</string>
+    <string name="expense_edit_toolbar_title">Editar Gasto</string>
+    <string name="expense_add_btn_save">Guardar Gasto</string>
+    <string name="expense_edit_btn_save">Actualizar Gasto</string>
+    <string name="expense_add_hint_title">Nombre del gasto</string>
+    <string name="expense_add_hint_amount">Monto</string>
+    <string name="expense_add_label_currency">Divisa</string>
+    <string name="expense_add_label_category">Categoría</string>
+    <string name="expense_add_hint_description">Descripción (opcional)</string>
+    <string name="expense_add_label_receipt">Adjuntar recibo o foto</string>
+    <string name="expense_add_btn_gallery">Galería</string>
+    <string name="expense_add_btn_camera">Cámara</string>
+    <string name="expense_add_receipt_content_desc">Vista previa del recibo</string>
+    <string name="expense_add_conversion_preview">Equivalente: %1$s</string>
+    <string name="expense_add_conversion_pending">Se consultará la tasa de cambio al guardar</string>
+    <string name="expense_add_toast_camera_denied">Permiso de cámara denegado</string>
+    <string name="expense_add_toast_file_error">No se pudo crear archivo de imagen</string>
+    <string name="expense_add_toast_empty_fields">Ingresa nombre y monto</string>
+    <string name="expense_add_toast_amount_invalid">Monto inválido</string>
+    <string name="expense_add_toast_amount_must_be_positive">El monto debe ser mayor a 0</string>
+    <string name="expense_add_toast_fetching_rate">Obteniendo tasa de cambio...</string>
+    <string name="expense_add_toast_rate_error">No se pudo obtener la tasa; usando monto original</string>
+    <string name="expense_add_toast_offline_rate">Sin conexión; usando monto original</string>
+    <string name="expense_add_toast_no_budget">Define un presupuesto mensual antes de registrar gastos.</string>
+    <string name="expense_add_toast_insufficient_balance">Saldo insuficiente. El gasto (%1$s) supera tu saldo disponible (%2$s).</string>
+    <string name="expense_add_toast_updated">Gasto actualizado</string>
+    <string name="expense_add_toast_update_error">Error al actualizar el gasto</string>
+    <string name="expense_add_toast_saved">Gasto guardado</string>
+    <string name="expense_add_toast_save_error">Error al guardar el gasto</string>
+
+    <!-- Expense Detail -->
+    <string name="expense_detail_toolbar_title">Detalle del Gasto</string>
+    <string name="expense_detail_receipt_content_desc">Imagen del recibo</string>
+    <string name="expense_detail_toast_not_found">Gasto no encontrado</string>
+    <string name="expense_detail_recurring_suffix"> (Recurrente)</string>
+    <string name="expense_detail_date">Fecha: %1$s</string>
+    <string name="expense_detail_original_amount">Monto original: %1$s</string>
+    <string name="expense_detail_converted_amount">Monto convertido: %1$s</string>
+    <string name="expense_detail_exchange_rate">Tasa aplicada: 1 %1$s = %2$.4f %3$s</string>
+    <string name="expense_detail_description">Descripción: %1$s</string>
+    <string name="expense_detail_no_description">Sin descripción adicional.</string>
+    <string name="expense_detail_share_title">Detalle de Gasto</string>
+    <string name="expense_detail_share_concept">Concepto: %1$s</string>
+    <string name="expense_detail_share_category">Categoría: %1$s</string>
+    <string name="expense_detail_share_original">Monto original: %1$s</string>
+    <string name="expense_detail_share_converted">Monto en %1$s: %2$s</string>
+    <string name="expense_detail_share_rate">Tasa aplicada: 1 %1$s = %2$.4f %3$s</string>
+    <string name="expense_detail_share_date">Fecha: %1$s</string>
+    <string name="expense_detail_share_note">Nota: %1$s</string>
+    <string name="expense_detail_share_subject">Gasto: %1$s</string>
+    <string name="expense_detail_share_chooser">Compartir gasto</string>
+    <string name="expense_detail_delete_dialog_title">Eliminar gasto</string>
+    <string name="expense_detail_delete_dialog_msg">¿Seguro que deseas eliminar este gasto?</string>
+    <string name="expense_detail_toast_deleted">Gasto eliminado</string>
+
+    <!-- Expense History -->
+    <string name="expense_history_toolbar_title">Historial de Gastos</string>
+    <string name="expense_history_empty">No hay gastos registrados todavía.</string>
+    <string name="expense_history_share_summary_title">Resumen Mensual (%1$s)</string>
+    <string name="expense_history_share_summary_budget">Presupuesto Total: %1$s</string>
+    <string name="expense_history_share_summary_spent">Total Gastado: %1$s</string>
+    <string name="expense_history_share_summary_available">Saldo Restante: %1$s</string>
+    <string name="expense_history_share_summary_by_category">Por categoría:</string>
+    <string name="expense_history_share_summary_item">- %1$s: %2$s</string>
+
+    <!-- Analytics -->
+    <string name="analytics_toolbar_title">Estadísticas y Analítica</string>
+    <string name="analytics_title_category">1. Gasto por Categoría</string>
+    <string name="analytics_title_daily">2. Evolución de Gastos por Fecha</string>
+    <string name="analytics_title_currency">3. Distribución por Divisa</string>
+    <string name="analytics_chart_desc_category">Gráfico de gasto por categoría</string>
+    <string name="analytics_chart_desc_daily">Gráfico de evolución diaria</string>
+    <string name="analytics_chart_desc_currency">Gráfico de distribución por divisa</string>
+
+    <!-- Recurring Expenses -->
+    <string name="recurring_toolbar_title">Suscripciones y Fijos</string>
+    <string name="recurring_hint_title">Nombre (ej. Netflix, Renta)</string>
+    <string name="recurring_hint_amount">Monto</string>
+    <string name="recurring_hint_day">Día de cobro</string>
+    <string name="recurring_btn_save">Guardar Fijo</string>
+    <string name="recurring_btn_apply_month">Aplicar al Mes</string>
+    <string name="recurring_datepicker_title">Selecciona el día de cobro</string>
+    <string name="recurring_toast_required_fields">Completa todos los campos y selecciona el día de cobro</string>
+    <string name="recurring_toast_invalid_amount">Monto inválido</string>
+    <string name="recurring_toast_amount_positive">El monto debe ser mayor a 0</string>
+    <string name="recurring_toast_saved">Gasto recurrente guardado</string>
+    <string name="recurring_toast_no_active">No hay gastos recurrentes activos</string>
+    <string name="recurring_toast_set_budget">Define un presupuesto mensual antes de aplicar gastos.</string>
+    <string name="recurring_toast_applied_all">Se aplicaron %1$d gastos recurrentes al mes</string>
+    <string name="recurring_toast_applied_partial">Se aplicaron %1$d gastos; %2$d omitidos por superar el saldo disponible</string>
+    <string name="recurring_toast_applied_insufficient">Saldo disponible insuficiente para aplicar los gastos recurrentes</string>
+    <string name="recurring_toast_applied_already">Todos los gastos recurrentes ya estaban aplicados este mes</string>
+    <string name="recurring_toast_deleted">Eliminado</string>
+    <string name="recurring_desc_format">Gasto recurrente mensual (día %1$d)</string>
+    <string name="recurring_item_day_format">Día %1$d de cada mes</string>
+
+    <!-- Dialog Set Budget -->
+    <string name="budget_dialog_title">Presupuesto Mensual</string>
+    <string name="budget_dialog_subtitle">Ingresa el límite de presupuesto para este mes</string>
+    <string name="budget_dialog_subtitle_format">Ingresa el límite en %1$s para %2$s</string>
+    <string name="budget_dialog_hint_amount">Monto límite</string>
+    <string name="budget_dialog_toast_invalid">Ingresa un monto válido</string>
+    <string name="budget_dialog_toast_must_be_positive">El presupuesto debe ser mayor a 0</string>
+    <string name="budget_dialog_toast_saved">Presupuesto guardado</string>
+
+    <!-- Item Layouts & Adapters -->
+    <string name="item_expense_receipt_desc">Miniatura de recibo</string>
+    <string name="item_expense_flag_desc">Bandera de divisa</string>
+    <string name="item_expense_title_default">Gasto</string>
+    <string name="item_expense_category_date_default">Categoría • Fecha</string>
+    <string name="item_spinner_flag_desc">Bandera de la divisa</string>
+
+    <!-- Notifications & Background Workers -->
+    <string name="notification_channel_name">Alertas Financieras</string>
+    <string name="notification_channel_desc">Avisos de suscripciones próximas y presupuesto bajo</string>
+    <string name="notification_recurring_title">Suscripciones próximas a cobrarse</string>
+    <string name="notification_recurring_message">Próximos cobros: %1$s</string>
+    <string name="notification_recurring_item_format">%1$s (día %2$d)</string>
+    <string name="notification_budget_title">Alerta de Presupuesto Bajo</string>
+    <string name="notification_budget_message">Tu saldo disponible es %1$s (menos del 20 %% del presupuesto mensual).</string>
 </resources>

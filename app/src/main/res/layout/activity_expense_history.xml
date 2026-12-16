@@ -13,7 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:navigationIcon="@drawable/ic_arrow_back"
-        app:title="Historial de Gastos"
+        app:title="@string/expense_history_toolbar_title"
         app:titleTextColor="@color/primary">
 
         <com.google.android.material.button.MaterialButton
@@ -22,7 +22,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end"
-            android:text="Compartir" />
+            android:text="@string/common_share" />
     </com.google.android.material.appbar.MaterialToolbar>
 
     <TextView
@@ -31,7 +31,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="32dp"
         android:gravity="center"
-        android:text="No hay gastos registrados todavía."
+        android:text="@string/expense_history_empty"
         android:textColor="@color/text_secondary"
         android:textSize="15sp"
         android:visibility="gone" />

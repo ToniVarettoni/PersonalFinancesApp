@@ -94,20 +94,20 @@ public class ExpenseHistoryActivity extends AppCompatActivity {
         List<ChartAggregate> categories = repository.getCurrentMonthSpentByCategory(userId);
 
         StringBuilder sb = new StringBuilder();
-        sb.append("Resumen Mensual (").append(monthYear).append(")\n");
-        sb.append("Presupuesto Total: ").append(CurrencyUtils.formatAmount(totalBudget, baseCurrency)).append("\n");
-        sb.append("Total Gastado: ").append(CurrencyUtils.formatAmount(totalSpent, baseCurrency)).append("\n");
-        sb.append("Saldo Restante: ").append(CurrencyUtils.formatAmount(available, baseCurrency)).append("\n\n");
-        sb.append("Por categoría:\n");
+        sb.append(getString(R.string.expense_history_share_summary_title, monthYear)).append("\n");
+        sb.append(getString(R.string.expense_history_share_summary_budget, CurrencyUtils.formatAmount(totalBudget, baseCurrency))).append("\n");
+        sb.append(getString(R.string.expense_history_share_summary_spent, CurrencyUtils.formatAmount(totalSpent, baseCurrency))).append("\n");
+        sb.append(getString(R.string.expense_history_share_summary_available, CurrencyUtils.formatAmount(available, baseCurrency))).append("\n\n");
+        sb.append(getString(R.string.expense_history_share_summary_by_category)).append("\n");
         for (ChartAggregate item : categories) {
-            sb.append("- ").append(item.getLabel()).append(": ")
-                    .append(CurrencyUtils.formatAmount(item.getTotalAmount(), baseCurrency)).append("\n");
+            sb.append(getString(R.string.expense_history_share_summary_item, item.getLabel(),
+                    CurrencyUtils.formatAmount(item.getTotalAmount(), baseCurrency))).append("\n");
         }
 
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
         shareIntent.setType("text/plain");
-        shareIntent.putExtra(Intent.EXTRA_SUBJECT, "Resumen Mensual " + monthYear);
+        shareIntent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.expense_history_share_summary_title, monthYear));
         shareIntent.putExtra(Intent.EXTRA_TEXT, sb.toString());
-        startActivity(Intent.createChooser(shareIntent, "Compartir resumen mensual"));
+        startActivity(Intent.createChooser(shareIntent, getString(R.string.main_share_chooser_title)));
     }
 }

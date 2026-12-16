@@ -99,10 +99,10 @@ public class RecurringExpensesActivity extends AppCompatActivity {
         DatePickerDialog datePickerDialog = new DatePickerDialog(this,
                 (view, selectedYear, selectedMonth, dayOfMonth) -> {
                     selectedBillingDay = dayOfMonth;
-                    etBillingDay.setText("Día " + selectedBillingDay);
+                    etBillingDay.setText(getString(R.string.common_day, selectedBillingDay));
                 }, year, month, day);
 
-        datePickerDialog.setTitle("Selecciona el día de cobro");
+        datePickerDialog.setTitle(R.string.recurring_datepicker_title);
         datePickerDialog.show();
     }
 
@@ -113,7 +113,7 @@ public class RecurringExpensesActivity extends AppCompatActivity {
         String category = (String) spCategory.getSelectedItem();
 
         if (TextUtils.isEmpty(title) || TextUtils.isEmpty(rawAmount) || selectedBillingDay <= 0) {
-            Toast.makeText(this, "Completa todos los campos y selecciona el día de cobro", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.recurring_toast_required_fields, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -121,12 +121,12 @@ public class RecurringExpensesActivity extends AppCompatActivity {
         try {
             amount = Double.parseDouble(rawAmount);
         } catch (NumberFormatException e) {
-            Toast.makeText(this, "Monto inválido", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.recurring_toast_invalid_amount, Toast.LENGTH_SHORT).show();
             return;
         }
 
         if (amount <= 0) {
-            Toast.makeText(this, "El monto debe ser mayor a 0", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.recurring_toast_amount_positive, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -145,7 +145,7 @@ public class RecurringExpensesActivity extends AppCompatActivity {
         etBillingDay.setText("");
         selectedBillingDay = -1;
         loadRecurringList();
-        Toast.makeText(this, "Gasto recurrente guardado", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.recurring_toast_saved, Toast.LENGTH_SHORT).show();
     }
 
     private void applyRecurringToCurrentMonth() {
@@ -154,7 +154,7 @@ public class RecurringExpensesActivity extends AppCompatActivity {
         List<RecurringExpense> activeList = repository.getActiveRecurringExpenses(userId);
 
         if (activeList.isEmpty()) {
-            Toast.makeText(this, "No hay gastos recurrentes activos", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.recurring_toast_no_active, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -162,7 +162,7 @@ public class RecurringExpensesActivity extends AppCompatActivity {
         MonthlyBudget budget = repository.getMonthlyBudget(userId, monthYear);
         double totalBudget = budget != null ? budget.getTotalAmount() : 0.0;
         if (totalBudget <= 0) {
-            Toast.makeText(this, "Define un presupuesto mensual antes de aplicar gastos.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, R.string.recurring_toast_set_budget, Toast.LENGTH_LONG).show();
             return;
         }
         double available = totalBudget - repository.getCurrentMonthSpent(userId);
@@ -191,7 +191,7 @@ public class RecurringExpensesActivity extends AppCompatActivity {
             expense.setCurrencyCode(item.getCurrencyCode());
             expense.setAmountConverted(converted);
             expense.setCategory(item.getCategory());
-            expense.setDescription("Gasto recurrente mensual (día " + item.getBillingDay() + ")");
+            expense.setDescription(getString(R.string.recurring_desc_format, item.getBillingDay()));
             expense.setDateTimestamp(System.currentTimeMillis());
             expense.setRecurring(true);
 
@@ -202,13 +202,13 @@ public class RecurringExpensesActivity extends AppCompatActivity {
 
         String msg;
         if (appliedCount > 0 && skippedByLimit == 0) {
-            msg = "Se aplicaron " + appliedCount + " gastos recurrentes al mes";
+            msg = getString(R.string.recurring_toast_applied_all, appliedCount);
         } else if (appliedCount > 0) {
-            msg = "Se aplicaron " + appliedCount + " gastos; " + skippedByLimit + " omitidos por superar el saldo disponible";
+            msg = getString(R.string.recurring_toast_applied_partial, appliedCount, skippedByLimit);
         } else if (skippedByLimit > 0) {
-            msg = "Saldo disponible insuficiente para aplicar los gastos recurrentes";
+            msg = getString(R.string.recurring_toast_applied_insufficient);
         } else {
-            msg = "Todos los gastos recurrentes ya estaban aplicados este mes";
+            msg = getString(R.string.recurring_toast_applied_already);
         }
         Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
     }
@@ -218,7 +218,7 @@ public class RecurringExpensesActivity extends AppCompatActivity {
         RecurringExpenseAdapter adapter = new RecurringExpenseAdapter(this, items, item -> {
             repository.deleteRecurringExpense(item.getId());
             loadRecurringList();
-            Toast.makeText(this, "Eliminado", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.recurring_toast_deleted, Toast.LENGTH_SHORT).show();
         });
         lvRecurring.setAdapter(adapter);
     }

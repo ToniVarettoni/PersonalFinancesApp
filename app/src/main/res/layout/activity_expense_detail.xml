@@ -17,7 +17,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:navigationIcon="@drawable/ic_arrow_back"
-            app:title="Detalle del Gasto"
+            app:title="@string/expense_detail_toolbar_title"
             app:titleTextColor="@color/primary" />
 
         <com.google.android.material.card.MaterialCardView
@@ -40,7 +40,7 @@
                     android:layout_height="220dp"
                     android:layout_marginBottom="12dp"
                     android:background="#E2E8F0"
-                    android:contentDescription="Imagen del recibo"
+                    android:contentDescription="@string/expense_detail_receipt_content_desc"
                     android:scaleType="centerCrop"
                     android:visibility="gone" />
 
@@ -121,7 +121,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="4dp"
                         android:layout_weight="1"
-                        android:text="Editar" />
+                        android:text="@string/common_edit" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnShareExpense"
@@ -130,7 +130,7 @@
                         android:layout_marginHorizontal="4dp"
                         android:layout_weight="1"
                         android:backgroundTint="@color/primary"
-                        android:text="Compartir" />
+                        android:text="@string/common_share" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnDeleteExpense"
@@ -139,7 +139,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="4dp"
                         android:layout_weight="1"
-                        android:text="Eliminar"
+                        android:text="@string/common_delete"
                         android:textColor="@color/danger" />
                 </LinearLayout>
             </LinearLayout>

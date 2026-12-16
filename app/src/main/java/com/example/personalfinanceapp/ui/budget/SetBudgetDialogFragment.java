@@ -61,7 +61,7 @@ public class SetBudgetDialogFragment extends DialogFragment {
 
         String monthYear = FinanceRepository.getCurrentMonthYearKey();
         String baseCurrency = sessionManager.getBaseCurrency();
-        tvSubtitle.setText("Ingresa el límite en " + baseCurrency + " para " + monthYear);
+        tvSubtitle.setText(getString(R.string.budget_dialog_subtitle_format, baseCurrency, monthYear));
 
         MonthlyBudget current = repository.getMonthlyBudget(sessionManager.getUserId(), monthYear);
         if (current != null && current.getTotalAmount() > 0) {
@@ -73,23 +73,23 @@ public class SetBudgetDialogFragment extends DialogFragment {
         btnSave.setOnClickListener(v -> {
             String raw = etAmount.getText() != null ? etAmount.getText().toString().trim() : "";
             if (TextUtils.isEmpty(raw)) {
-                Toast.makeText(requireContext(), "Ingresa un monto válido", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), R.string.budget_dialog_toast_invalid, Toast.LENGTH_SHORT).show();
                 return;
             }
             try {
                 double amount = Double.parseDouble(raw);
                 if (amount <= 0) {
-                    Toast.makeText(requireContext(), "El presupuesto debe ser mayor a 0", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(requireContext(), R.string.budget_dialog_toast_must_be_positive, Toast.LENGTH_SHORT).show();
                     return;
                 }
                 repository.saveMonthlyBudget(sessionManager.getUserId(), monthYear, amount);
-                Toast.makeText(requireContext(), "Presupuesto guardado", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), R.string.budget_dialog_toast_saved, Toast.LENGTH_SHORT).show();
                 if (listener != null) {
                     listener.onBudgetSaved();
                 }
                 dismiss();
             } catch (NumberFormatException e) {
-                Toast.makeText(requireContext(), "Monto inválido", Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), R.string.budget_dialog_toast_invalid, Toast.LENGTH_SHORT).show();
             }
         });
     }

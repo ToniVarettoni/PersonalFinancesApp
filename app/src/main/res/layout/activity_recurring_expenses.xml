@@ -13,7 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         app:navigationIcon="@drawable/ic_arrow_back"
-        app:title="Suscripciones y Fijos"
+        app:title="@string/recurring_toolbar_title"
         app:titleTextColor="@color/primary" />
 
     <com.google.android.material.card.MaterialCardView
@@ -34,7 +34,7 @@
                 android:id="@+id/etRecurringTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Nombre (ej. Netflix, Renta)"
+                android:hint="@string/recurring_hint_title"
                 android:inputType="textCapSentences" />
 
             <LinearLayout
@@ -50,7 +50,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:hint="Monto"
+                    android:hint="@string/recurring_hint_amount"
                     android:inputType="numberDecimal" />
 
                 <EditText
@@ -62,7 +62,7 @@
                     android:clickable="true"
                     android:drawableEnd="@android:drawable/ic_menu_my_calendar"
                     android:focusable="false"
-                    android:hint="Día de cobro"
+                    android:hint="@string/recurring_hint_day"
                     android:inputType="none" />
             </LinearLayout>
 
@@ -100,7 +100,7 @@
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
                     android:backgroundTint="@color/primary"
-                    android:text="Guardar Fijo" />
+                    android:text="@string/recurring_btn_save" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnApplyRecurringMonth"
@@ -109,7 +109,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:text="Aplicar al Mes" />
+                    android:text="@string/recurring_btn_apply_month" />
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>

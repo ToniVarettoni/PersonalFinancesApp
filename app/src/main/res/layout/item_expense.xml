@@ -21,7 +21,7 @@
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:background="#E2E8F0"
-            android:contentDescription="Miniatura de recibo"
+            android:contentDescription="@string/item_expense_receipt_desc"
             android:scaleType="centerCrop" />
 
         <LinearLayout
@@ -37,7 +37,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Gasto"
+                android:text="@string/item_expense_title_default"
                 android:textColor="@color/text_primary"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -47,7 +47,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="Categoría • Fecha"
+                android:text="@string/item_expense_category_date_default"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
         </LinearLayout>
@@ -70,7 +70,7 @@
                     android:layout_width="24dp"
                     android:layout_height="18dp"
                     android:layout_marginEnd="6dp"
-                    android:contentDescription="Bandera de divisa"
+                    android:contentDescription="@string/item_expense_flag_desc"
                     android:scaleType="centerCrop" />
 
                 <TextView

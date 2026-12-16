@@ -25,7 +25,7 @@ import java.util.Date;
 import java.util.Locale;
 
 /**
- * Detalle extendido de un gasto puntual con opción para compartir en texto plano.
+ * Detalle extendido de un gasto puntual con opción para compartir en texto plano o imagen.
  */
 public class ExpenseDetailActivity extends AppCompatActivity {
 
@@ -59,7 +59,7 @@ public class ExpenseDetailActivity extends AppCompatActivity {
         super.onResume();
         expense = repository.getExpenseById(expenseId);
         if (expense == null) {
-            Toast.makeText(this, "Gasto no encontrado", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.expense_detail_toast_not_found, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -92,23 +92,23 @@ public class ExpenseDetailActivity extends AppCompatActivity {
         }
 
         tvTitle.setText(expense.getTitle());
-        tvCategory.setText(expense.getCategory() + (expense.isRecurring() ? " (Recurrente)" : ""));
-        tvDate.setText("Fecha: " + fullDateFormat.format(new Date(expense.getDateTimestamp())));
-        tvOriginal.setText("Monto original: " + CurrencyUtils.formatAmount(
-                expense.getAmountOriginal(), expense.getCurrencyCode()));
-        tvConverted.setText("Monto convertido: " + CurrencyUtils.formatAmount(
-                expense.getAmountConverted(), baseCurrency));
+        tvCategory.setText(expense.getCategory() + (expense.isRecurring() ? getString(R.string.expense_detail_recurring_suffix) : ""));
+        tvDate.setText(getString(R.string.expense_detail_date, fullDateFormat.format(new Date(expense.getDateTimestamp()))));
+        tvOriginal.setText(getString(R.string.expense_detail_original_amount,
+                CurrencyUtils.formatAmount(expense.getAmountOriginal(), expense.getCurrencyCode())));
+        tvConverted.setText(getString(R.string.expense_detail_converted_amount,
+                CurrencyUtils.formatAmount(expense.getAmountConverted(), baseCurrency)));
 
         double rateApplied = expense.getAmountOriginal() > 0
                 ? expense.getAmountConverted() / expense.getAmountOriginal()
                 : 1.0;
-        tvRate.setText(String.format(Locale.US, "Tasa aplicada: 1 %s = %.4f %s",
+        tvRate.setText(getString(R.string.expense_detail_exchange_rate,
                 expense.getCurrencyCode(), rateApplied, baseCurrency));
 
         if (expense.getDescription() != null && !expense.getDescription().isEmpty()) {
-            tvDescription.setText("Descripción: " + expense.getDescription());
+            tvDescription.setText(getString(R.string.expense_detail_description, expense.getDescription()));
         } else {
-            tvDescription.setText("Sin descripción adicional.");
+            tvDescription.setText(R.string.expense_detail_no_description);
         }
 
         btnEdit.setOnClickListener(v -> {
@@ -121,18 +121,21 @@ public class ExpenseDetailActivity extends AppCompatActivity {
     }
 
     private void shareExpenseText(String baseCurrency, double rateApplied) {
-        String text = "Detalle de Gasto\n"
-                + "Concepto: " + expense.getTitle() + "\n"
-                + "Categoría: " + expense.getCategory() + "\n"
-                + "Monto original: " + CurrencyUtils.formatAmount(expense.getAmountOriginal(), expense.getCurrencyCode()) + "\n"
-                + "Monto en " + baseCurrency + ": " + CurrencyUtils.formatAmount(expense.getAmountConverted(), baseCurrency) + "\n"
-                + String.format(Locale.US, "Tasa aplicada: 1 %s = %.4f %s\n", expense.getCurrencyCode(), rateApplied, baseCurrency)
-                + "Fecha: " + fullDateFormat.format(new Date(expense.getDateTimestamp()))
-                + (expense.getDescription() != null ? "\nNota: " + expense.getDescription() : "");
+        StringBuilder text = new StringBuilder();
+        text.append(getString(R.string.expense_detail_share_title)).append("\n");
+        text.append(getString(R.string.expense_detail_share_concept, expense.getTitle())).append("\n");
+        text.append(getString(R.string.expense_detail_share_category, expense.getCategory())).append("\n");
+        text.append(getString(R.string.expense_detail_share_original, CurrencyUtils.formatAmount(expense.getAmountOriginal(), expense.getCurrencyCode()))).append("\n");
+        text.append(getString(R.string.expense_detail_share_converted, baseCurrency, CurrencyUtils.formatAmount(expense.getAmountConverted(), baseCurrency))).append("\n");
+        text.append(getString(R.string.expense_detail_share_rate, expense.getCurrencyCode(), rateApplied, baseCurrency)).append("\n");
+        text.append(getString(R.string.expense_detail_share_date, fullDateFormat.format(new Date(expense.getDateTimestamp()))));
+        if (expense.getDescription() != null && !expense.getDescription().isEmpty()) {
+            text.append("\n").append(getString(R.string.expense_detail_share_note, expense.getDescription()));
+        }
 
         Intent intent = new Intent(Intent.ACTION_SEND);
-        intent.putExtra(Intent.EXTRA_SUBJECT, "Gasto: " + expense.getTitle());
-        intent.putExtra(Intent.EXTRA_TEXT, text);
+        intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.expense_detail_share_subject, expense.getTitle()));
+        intent.putExtra(Intent.EXTRA_TEXT, text.toString());
 
         if (expense.getImageUri() != null && !expense.getImageUri().isEmpty()) {
             Uri imageUri = Uri.parse(expense.getImageUri());
@@ -143,19 +146,19 @@ public class ExpenseDetailActivity extends AppCompatActivity {
             intent.setType("text/plain");
         }
 
-        startActivity(Intent.createChooser(intent, "Compartir gasto"));
+        startActivity(Intent.createChooser(intent, getString(R.string.expense_detail_share_chooser)));
     }
 
     private void confirmDelete() {
         new AlertDialog.Builder(this)
-                .setTitle("Eliminar gasto")
-                .setMessage("¿Seguro que deseas eliminar este gasto?")
-                .setPositiveButton("Eliminar", (dialog, which) -> {
+                .setTitle(R.string.expense_detail_delete_dialog_title)
+                .setMessage(R.string.expense_detail_delete_dialog_msg)
+                .setPositiveButton(R.string.common_delete, (dialog, which) -> {
                     repository.deleteExpense(expense.getId());
-                    Toast.makeText(this, "Gasto eliminado", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.expense_detail_toast_deleted, Toast.LENGTH_SHORT).show();
                     finish();
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(R.string.common_cancel, null)
                 .show();
     }
 }

@@ -19,14 +19,14 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:navigationIcon="@drawable/ic_arrow_back"
-            app:title="Volver"
+            app:title="@string/register_toolbar_title"
             app:titleTextColor="@color/primary" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Crear Cuenta"
+            android:text="@string/register_title"
             android:textColor="@color/primary"
             android:textSize="26sp"
             android:textStyle="bold" />
@@ -36,7 +36,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
             android:layout_marginBottom="24dp"
-            android:text="Configura tu perfil y moneda base"
+            android:text="@string/register_subtitle"
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
 
@@ -57,7 +57,7 @@
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Nombre completo">
+                    android:hint="@string/register_hint_name">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etRegisterName"
@@ -71,7 +71,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:hint="Correo electrónico">
+                    android:hint="@string/register_hint_email">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etRegisterEmail"
@@ -85,7 +85,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:hint="Contraseña"
+                    android:hint="@string/register_hint_password"
                     app:endIconMode="password_toggle">
 
                     <com.google.android.material.textfield.TextInputEditText
@@ -99,7 +99,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="Moneda base"
+                    android:text="@string/register_label_currency"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -117,7 +117,7 @@
                     android:layout_marginTop="20dp"
                     android:backgroundTint="@color/primary"
                     android:padding="12dp"
-                    android:text="Registrarse" />
+                    android:text="@string/register_btn_submit" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnBackToLogin"
@@ -125,7 +125,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Ya tengo cuenta" />
+                    android:text="@string/register_btn_has_account" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

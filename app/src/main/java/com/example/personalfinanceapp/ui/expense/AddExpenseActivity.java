@@ -100,7 +100,7 @@ public class AddExpenseActivity extends AppCompatActivity {
                 if (granted) {
                     launchCamera();
                 } else {
-                    Toast.makeText(this, "Permiso de cámara denegado", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.expense_add_toast_camera_denied, Toast.LENGTH_SHORT).show();
                 }
             });
 
@@ -131,8 +131,8 @@ public class AddExpenseActivity extends AppCompatActivity {
             return;
         }
 
-        toolbar.setTitle("Editar Gasto");
-        btnSaveExpense.setText("Actualizar Gasto");
+        toolbar.setTitle(R.string.expense_edit_toolbar_title);
+        btnSaveExpense.setText(R.string.expense_edit_btn_save);
 
         etTitle.setText(editingExpense.getTitle());
         etAmount.setText(String.valueOf(editingExpense.getAmountOriginal()));
@@ -228,9 +228,9 @@ public class AddExpenseActivity extends AppCompatActivity {
             String baseCurrency = sessionManager.getBaseCurrency();
             double converted = repository.convertToBaseCurrency(amount, selectedCurrency, baseCurrency);
             if (converted >= 0) {
-                tvConversionPreview.setText("Equivalente: " + CurrencyUtils.formatAmount(converted, baseCurrency));
+                tvConversionPreview.setText(getString(R.string.expense_add_conversion_preview, CurrencyUtils.formatAmount(converted, baseCurrency)));
             } else {
-                tvConversionPreview.setText("Se consultará la tasa de cambio al guardar");
+                tvConversionPreview.setText(R.string.expense_add_conversion_pending);
             }
         } catch (NumberFormatException e) {
             tvConversionPreview.setText("");
@@ -255,7 +255,7 @@ public class AddExpenseActivity extends AppCompatActivity {
                     this, getPackageName() + ".fileprovider", imageFile);
             cameraLauncher.launch(pendingCameraUri);
         } catch (IOException e) {
-            Toast.makeText(this, "No se pudo crear archivo de imagen", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.expense_add_toast_file_error, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -276,7 +276,7 @@ public class AddExpenseActivity extends AppCompatActivity {
         String baseCurrency = sessionManager.getBaseCurrency();
 
         if (TextUtils.isEmpty(title) || TextUtils.isEmpty(rawAmount)) {
-            Toast.makeText(this, "Ingresa nombre y monto", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.expense_add_toast_empty_fields, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -284,11 +284,11 @@ public class AddExpenseActivity extends AppCompatActivity {
         try {
             amountOriginal = Double.parseDouble(rawAmount);
             if (amountOriginal <= 0) {
-                Toast.makeText(this, "El monto debe ser mayor a 0", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.expense_add_toast_amount_must_be_positive, Toast.LENGTH_SHORT).show();
                 return;
             }
         } catch (NumberFormatException e) {
-            Toast.makeText(this, "Monto inválido", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.expense_add_toast_amount_invalid, Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -304,7 +304,7 @@ public class AddExpenseActivity extends AppCompatActivity {
             String title, double amountOriginal, String currency,
             String category, String description, String baseCurrency) {
 
-        Toast.makeText(this, "Obteniendo tasa de cambio...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.expense_add_toast_fetching_rate, Toast.LENGTH_SHORT).show();
         RetrofitClient.getFrankfurterService()
                 .getLatestRates(baseCurrency)
                 .enqueue(new Callback<FrankfurterResponse>() {
@@ -330,7 +330,7 @@ public class AddExpenseActivity extends AppCompatActivity {
                             persistExpense(title, amountOriginal, currency, converted, category, description);
                         } else {
                             Toast.makeText(AddExpenseActivity.this,
-                                    "No se pudo obtener la tasa; usando monto original",
+                                    R.string.expense_add_toast_rate_error,
                                     Toast.LENGTH_SHORT).show();
                             persistExpense(title, amountOriginal, currency, amountOriginal, category, description);
                         }
@@ -339,7 +339,7 @@ public class AddExpenseActivity extends AppCompatActivity {
                     @Override
                     public void onFailure(@NonNull Call<FrankfurterResponse> call, @NonNull Throwable t) {
                         Toast.makeText(AddExpenseActivity.this,
-                                "Sin conexión; usando monto original", Toast.LENGTH_SHORT).show();
+                                R.string.expense_add_toast_offline_rate, Toast.LENGTH_SHORT).show();
                         persistExpense(title, amountOriginal, currency, amountOriginal, category, description);
                     }
                 });
@@ -367,17 +367,16 @@ public class AddExpenseActivity extends AppCompatActivity {
 
         if (totalBudget <= 0) {
             Toast.makeText(this,
-                    "Define un presupuesto mensual antes de registrar gastos.",
+                    R.string.expense_add_toast_no_budget,
                     Toast.LENGTH_LONG).show();
             return;
         }
 
         if (amountConverted > available + 0.001) {
             Toast.makeText(this,
-                    "Saldo insuficiente. El gasto ("
-                            + CurrencyUtils.formatAmount(amountConverted, baseCurrency)
-                            + ") supera tu saldo disponible ("
-                            + CurrencyUtils.formatAmount(Math.max(0.0, available), baseCurrency) + ").",
+                    getString(R.string.expense_add_toast_insufficient_balance,
+                            CurrencyUtils.formatAmount(amountConverted, baseCurrency),
+                            CurrencyUtils.formatAmount(Math.max(0.0, available), baseCurrency)),
                     Toast.LENGTH_LONG).show();
             return;
         }
@@ -393,10 +392,10 @@ public class AddExpenseActivity extends AppCompatActivity {
 
             int updated = repository.updateExpense(editingExpense);
             if (updated > 0) {
-                Toast.makeText(this, "Gasto actualizado", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.expense_add_toast_updated, Toast.LENGTH_SHORT).show();
                 finish();
             } else {
-                Toast.makeText(this, "Error al actualizar el gasto", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.expense_add_toast_update_error, Toast.LENGTH_SHORT).show();
             }
             return;
         }
@@ -415,10 +414,10 @@ public class AddExpenseActivity extends AppCompatActivity {
 
         long id = repository.addExpense(expense);
         if (id > 0) {
-            Toast.makeText(this, "Gasto guardado", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.expense_add_toast_saved, Toast.LENGTH_SHORT).show();
             finish();
         } else {
-            Toast.makeText(this, "Error al guardar el gasto", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.expense_add_toast_save_error, Toast.LENGTH_SHORT).show();
         }
     }
 }

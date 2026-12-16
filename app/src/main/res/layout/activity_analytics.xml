@@ -17,7 +17,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:navigationIcon="@drawable/ic_arrow_back"
-            app:title="Estadísticas y Analítica"
+            app:title="@string/analytics_toolbar_title"
             app:titleTextColor="@color/primary" />
 
         <!-- 1. Gasto por Categoría -->
@@ -38,7 +38,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="1. Gasto por Categoría"
+                    android:text="@string/analytics_title_category"
                     android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -48,7 +48,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="220dp"
                     android:layout_marginTop="8dp"
-                    android:contentDescription="Gráfico de gasto por categoría"
+                    android:contentDescription="@string/analytics_chart_desc_category"
                     android:scaleType="fitCenter" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -71,7 +71,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="2. Evolución de Gastos por Fecha"
+                    android:text="@string/analytics_title_daily"
                     android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -81,7 +81,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="220dp"
                     android:layout_marginTop="8dp"
-                    android:contentDescription="Gráfico de evolución diaria"
+                    android:contentDescription="@string/analytics_chart_desc_daily"
                     android:scaleType="fitCenter" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -104,7 +104,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="3. Distribución por Divisa"
+                    android:text="@string/analytics_title_currency"
                     android:textColor="@color/text_primary"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -114,7 +114,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="220dp"
                     android:layout_marginTop="8dp"
-                    android:contentDescription="Gráfico de distribución por divisa"
+                    android:contentDescription="@string/analytics_chart_desc_currency"
                     android:scaleType="fitCenter" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>

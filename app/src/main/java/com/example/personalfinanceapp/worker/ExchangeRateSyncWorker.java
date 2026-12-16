@@ -12,6 +12,7 @@ import androidx.work.WorkManager;
 import androidx.work.Worker;
 import androidx.work.WorkerParameters;
 
+import com.example.personalfinanceapp.R;
 import com.example.personalfinanceapp.data.local.FinanceRepository;
 import com.example.personalfinanceapp.data.local.SessionManager;
 import com.example.personalfinanceapp.data.model.MonthlyBudget;
@@ -114,16 +115,16 @@ public class ExchangeRateSyncWorker extends Worker {
         for (RecurringExpense item : activeItems) {
             int day = item.getBillingDay();
             if (day == d0 || day == d1 || day == d2) {
-                upcomingTitles.add(item.getTitle() + " (día " + day + ")");
+                upcomingTitles.add(context.getString(R.string.notification_recurring_item_format, item.getTitle(), day));
             }
         }
 
         if (!upcomingTitles.isEmpty()) {
-            String message = "Próximos cobros: " + String.join(", ", upcomingTitles);
+            String message = context.getString(R.string.notification_recurring_message, String.join(", ", upcomingTitles));
             NotificationHelper.showAlertNotification(
                     context,
                     NotificationHelper.NOTIFICATION_ID_RECURRING,
-                    "Suscripciones próximas a cobrarse",
+                    context.getString(R.string.notification_recurring_title),
                     message
             );
         }
@@ -141,12 +142,11 @@ public class ExchangeRateSyncWorker extends Worker {
         double threshold = budget.getTotalAmount() * 0.20;
 
         if (available < threshold) {
-            String msg = "Tu saldo disponible es " + CurrencyUtils.formatAmount(Math.max(0, available), baseCurrency)
-                    + " (menos del 20 % del presupuesto mensual).";
+            String msg = context.getString(R.string.notification_budget_message, CurrencyUtils.formatAmount(Math.max(0, available), baseCurrency));
             NotificationHelper.showAlertNotification(
                     context,
                     NotificationHelper.NOTIFICATION_ID_BUDGET,
-                    "Alerta de Presupuesto Bajo",
+                    context.getString(R.string.notification_budget_title),
                     msg
             );
         }

@@ -11,7 +11,7 @@
         android:layout_width="32dp"
         android:layout_height="22dp"
         android:layout_marginEnd="10dp"
-        android:contentDescription="Bandera de la divisa"
+        android:contentDescription="@string/item_spinner_flag_desc"
         android:scaleType="fitCenter" />
 
     <TextView

@@ -7,10 +7,8 @@ import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.Bundle;
-import android.text.InputType;
 import android.view.View;
 import android.widget.Button;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -121,7 +119,7 @@ public class MainActivity extends AppCompatActivity {
 
         btnSyncRates.setOnClickListener(v -> {
             ExchangeRateSyncWorker.triggerImmediateSync(this);
-            Toast.makeText(this, "Sincronizando tasas de cambio...", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.main_toast_syncing_rates), Toast.LENGTH_SHORT).show();
         });
 
         btnLogout.setOnClickListener(v -> showLogoutConfirmationDialog());
@@ -146,8 +144,8 @@ public class MainActivity extends AppCompatActivity {
         String baseCurrency = sessionManager.getBaseCurrency();
         String monthYear = FinanceRepository.getCurrentMonthYearKey();
 
-        tvWelcomeUser.setText("Hola, " + sessionManager.getUserName());
-        tvCurrentMonth.setText("Periodo: " + monthYear + " (" + baseCurrency + ")");
+        tvWelcomeUser.setText(getString(R.string.main_welcome_user, sessionManager.getUserName()));
+        tvCurrentMonth.setText(getString(R.string.main_period_format, monthYear, baseCurrency));
 
         MonthlyBudget budget = repository.getMonthlyBudget(userId, monthYear);
         double totalBudget = budget != null ? budget.getTotalAmount() : 0.0;
@@ -184,16 +182,16 @@ public class MainActivity extends AppCompatActivity {
 
     private void showLogoutConfirmationDialog() {
         AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("Cerrar sesión")
-                .setMessage("Estás por cerrar sesión. ¿Deseas continuar?")
-                .setPositiveButton("Cerrar sesión", (d, which) -> {
+                .setTitle(R.string.main_logout_dialog_title)
+                .setMessage(R.string.main_logout_dialog_msg)
+                .setPositiveButton(R.string.main_btn_logout, (d, which) -> {
                     sessionManager.clearSession();
                     Intent intent = new Intent(this, LoginActivity.class);
                     intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(intent);
                     finish();
                 })
-                .setNegativeButton("Cancelar", null)
+                .setNegativeButton(R.string.common_cancel, null)
                 .create();
 
         dialog.setOnShowListener(d -> {
@@ -227,25 +225,25 @@ public class MainActivity extends AppCompatActivity {
         List<ChartAggregate> categories = repository.getCurrentMonthSpentByCategory(userId);
 
         StringBuilder sb = new StringBuilder();
-        sb.append("Resumen Financiero (").append(monthYear).append(")\n");
-        sb.append("Presupuesto Total: ").append(CurrencyUtils.formatAmount(totalBudget, baseCurrency)).append("\n");
-        sb.append("Total Gastado: ").append(CurrencyUtils.formatAmount(totalSpent, baseCurrency)).append("\n");
-        sb.append("Saldo Restante: ").append(CurrencyUtils.formatAmount(available, baseCurrency)).append("\n\n");
-        sb.append("Gastado por categoría:\n");
+        sb.append(getString(R.string.main_share_summary_title, monthYear)).append("\n");
+        sb.append(getString(R.string.main_share_summary_budget, CurrencyUtils.formatAmount(totalBudget, baseCurrency))).append("\n");
+        sb.append(getString(R.string.main_share_summary_spent, CurrencyUtils.formatAmount(totalSpent, baseCurrency))).append("\n");
+        sb.append(getString(R.string.main_share_summary_available, CurrencyUtils.formatAmount(available, baseCurrency))).append("\n\n");
+        sb.append(getString(R.string.main_share_summary_by_category)).append("\n");
         if (categories.isEmpty()) {
-            sb.append("- Sin gastos registrados\n");
+            sb.append(getString(R.string.main_share_summary_no_expenses)).append("\n");
         } else {
             for (ChartAggregate item : categories) {
-                sb.append("- ").append(item.getLabel()).append(": ")
-                        .append(CurrencyUtils.formatAmount(item.getTotalAmount(), baseCurrency)).append("\n");
+                sb.append(getString(R.string.main_share_summary_item, item.getLabel(),
+                        CurrencyUtils.formatAmount(item.getTotalAmount(), baseCurrency))).append("\n");
             }
         }
 
         Intent shareIntent = new Intent(Intent.ACTION_SEND);
         shareIntent.setType("text/plain");
-        shareIntent.putExtra(Intent.EXTRA_SUBJECT, "Resumen Mensual " + monthYear);
+        shareIntent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.main_share_summary_title, monthYear));
         shareIntent.putExtra(Intent.EXTRA_TEXT, sb.toString());
-        startActivity(Intent.createChooser(shareIntent, "Compartir resumen mensual"));
+        startActivity(Intent.createChooser(shareIntent, getString(R.string.main_share_chooser_title)));
     }
 
     private void requestNotificationPermissionIfNeeded() {

@@ -22,8 +22,6 @@ import com.example.personalfinanceapp.R;
 public final class NotificationHelper {
 
     public static final String CHANNEL_ID = "finance_alerts_channel";
-    private static final String CHANNEL_NAME = "Alertas Financieras";
-    private static final String CHANNEL_DESC = "Avisos de suscripciones próximas y presupuesto bajo";
 
     public static final int NOTIFICATION_ID_BUDGET = 1001;
     public static final int NOTIFICATION_ID_RECURRING = 1002;
@@ -38,10 +36,10 @@ public final class NotificationHelper {
         }
         NotificationChannel channel = new NotificationChannel(
                 CHANNEL_ID,
-                CHANNEL_NAME,
+                context.getString(R.string.notification_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT
         );
-        channel.setDescription(CHANNEL_DESC);
+        channel.setDescription(context.getString(R.string.notification_channel_desc));
         manager.createNotificationChannel(channel);
     }
 

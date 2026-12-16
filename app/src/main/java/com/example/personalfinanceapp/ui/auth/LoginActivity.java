@@ -55,13 +55,13 @@ public class LoginActivity extends AppCompatActivity {
         String password = etPassword.getText() != null ? etPassword.getText().toString() : "";
 
         if (TextUtils.isEmpty(email) || TextUtils.isEmpty(password)) {
-            Toast.makeText(this, "Completa correo y contraseña", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.login_toast_empty_fields, Toast.LENGTH_SHORT).show();
             return;
         }
 
         User user = repository.login(email, password);
         if (user == null) {
-            Toast.makeText(this, "Credenciales inválidas", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.login_toast_invalid_credentials, Toast.LENGTH_SHORT).show();
             return;
         }
 
