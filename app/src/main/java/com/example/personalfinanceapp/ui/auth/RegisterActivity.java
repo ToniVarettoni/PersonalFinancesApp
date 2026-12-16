@@ -13,6 +13,7 @@ import com.example.personalfinanceapp.MainActivity;
 import com.example.personalfinanceapp.R;
 import com.example.personalfinanceapp.data.local.FinanceRepository;
 import com.example.personalfinanceapp.data.local.SessionManager;
+import com.example.personalfinanceapp.util.CurrencySpinnerAdapter;
 import com.example.personalfinanceapp.util.CurrencyUtils;
 import com.example.personalfinanceapp.worker.ExchangeRateSyncWorker;
 import com.google.android.material.appbar.MaterialToolbar;
@@ -49,12 +50,7 @@ public class RegisterActivity extends AppCompatActivity {
         MaterialButton btnRegister = findViewById(R.id.btnRegister);
         MaterialButton btnBackToLogin = findViewById(R.id.btnBackToLogin);
 
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_spinner_item,
-                CurrencyUtils.SUPPORTED_CURRENCIES
-        );
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        CurrencySpinnerAdapter adapter = new CurrencySpinnerAdapter(this, CurrencyUtils.SUPPORTED_CURRENCIES);
         spCurrency.setAdapter(adapter);
 
         btnRegister.setOnClickListener(v -> attemptRegister());

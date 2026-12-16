@@ -32,6 +32,7 @@ import com.example.personalfinanceapp.data.model.Expense;
 import com.example.personalfinanceapp.data.model.MonthlyBudget;
 import com.example.personalfinanceapp.data.remote.FrankfurterResponse;
 import com.example.personalfinanceapp.data.remote.RetrofitClient;
+import com.example.personalfinanceapp.util.CurrencySpinnerAdapter;
 import com.example.personalfinanceapp.util.CurrencyUtils;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
@@ -166,9 +167,7 @@ public class AddExpenseActivity extends AppCompatActivity {
     }
 
     private void setupSpinners() {
-        ArrayAdapter<String> currencyAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, CurrencyUtils.SUPPORTED_CURRENCIES);
-        currencyAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        CurrencySpinnerAdapter currencyAdapter = new CurrencySpinnerAdapter(this, CurrencyUtils.SUPPORTED_CURRENCIES);
         spCurrency.setAdapter(currencyAdapter);
 
         int baseIndex = CurrencyUtils.SUPPORTED_CURRENCIES.indexOf(sessionManager.getBaseCurrency());

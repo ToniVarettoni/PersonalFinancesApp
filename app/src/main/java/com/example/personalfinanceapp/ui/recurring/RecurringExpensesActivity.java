@@ -1,5 +1,6 @@
 package com.example.personalfinanceapp.ui.recurring;
 
+import android.app.DatePickerDialog;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.widget.ArrayAdapter;
@@ -16,10 +17,12 @@ import com.example.personalfinanceapp.data.local.SessionManager;
 import com.example.personalfinanceapp.data.model.Expense;
 import com.example.personalfinanceapp.data.model.MonthlyBudget;
 import com.example.personalfinanceapp.data.model.RecurringExpense;
+import com.example.personalfinanceapp.util.CurrencySpinnerAdapter;
 import com.example.personalfinanceapp.util.CurrencyUtils;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 
+import java.util.Calendar;
 import java.util.List;
 
 /**
@@ -36,6 +39,7 @@ public class RecurringExpensesActivity extends AppCompatActivity {
 
     private FinanceRepository repository;
     private SessionManager sessionManager;
+    private int selectedBillingDay = -1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -64,9 +68,7 @@ public class RecurringExpensesActivity extends AppCompatActivity {
     }
 
     private void setupSpinners() {
-        ArrayAdapter<String> currencyAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, CurrencyUtils.SUPPORTED_CURRENCIES);
-        currencyAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        CurrencySpinnerAdapter currencyAdapter = new CurrencySpinnerAdapter(this, CurrencyUtils.SUPPORTED_CURRENCIES);
         spCurrency.setAdapter(currencyAdapter);
 
         ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(
@@ -83,34 +85,48 @@ public class RecurringExpensesActivity extends AppCompatActivity {
         MaterialButton btnAdd = findViewById(R.id.btnAddRecurring);
         MaterialButton btnApplyMonth = findViewById(R.id.btnApplyRecurringMonth);
 
+        etBillingDay.setOnClickListener(v -> showDatePickerDialog());
         btnAdd.setOnClickListener(v -> addRecurringExpense());
         btnApplyMonth.setOnClickListener(v -> applyRecurringToCurrentMonth());
+    }
+
+    private void showDatePickerDialog() {
+        Calendar calendar = Calendar.getInstance();
+        int year = calendar.get(Calendar.YEAR);
+        int month = calendar.get(Calendar.MONTH);
+        int day = calendar.get(Calendar.DAY_OF_MONTH);
+
+        DatePickerDialog datePickerDialog = new DatePickerDialog(this,
+                (view, selectedYear, selectedMonth, dayOfMonth) -> {
+                    selectedBillingDay = dayOfMonth;
+                    etBillingDay.setText("Día " + selectedBillingDay);
+                }, year, month, day);
+
+        datePickerDialog.setTitle("Selecciona el día de cobro");
+        datePickerDialog.show();
     }
 
     private void addRecurringExpense() {
         String title = etTitle.getText().toString().trim();
         String rawAmount = etAmount.getText().toString().trim();
-        String rawDay = etBillingDay.getText().toString().trim();
         String currency = (String) spCurrency.getSelectedItem();
         String category = (String) spCategory.getSelectedItem();
 
-        if (TextUtils.isEmpty(title) || TextUtils.isEmpty(rawAmount) || TextUtils.isEmpty(rawDay)) {
-            Toast.makeText(this, "Completa todos los campos", Toast.LENGTH_SHORT).show();
+        if (TextUtils.isEmpty(title) || TextUtils.isEmpty(rawAmount) || selectedBillingDay <= 0) {
+            Toast.makeText(this, "Completa todos los campos y selecciona el día de cobro", Toast.LENGTH_SHORT).show();
             return;
         }
 
         double amount;
-        int day;
         try {
             amount = Double.parseDouble(rawAmount);
-            day = Integer.parseInt(rawDay);
         } catch (NumberFormatException e) {
-            Toast.makeText(this, "Valores numéricos inválidos", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Monto inválido", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        if (amount <= 0 || day < 1 || day > 31) {
-            Toast.makeText(this, "Monto > 0 y día entre 1 y 31", Toast.LENGTH_SHORT).show();
+        if (amount <= 0) {
+            Toast.makeText(this, "El monto debe ser mayor a 0", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -120,13 +136,14 @@ public class RecurringExpensesActivity extends AppCompatActivity {
         item.setAmountOriginal(amount);
         item.setCurrencyCode(currency);
         item.setCategory(category);
-        item.setBillingDay(day);
+        item.setBillingDay(selectedBillingDay);
         item.setActive(true);
 
         repository.addRecurringExpense(item);
         etTitle.setText("");
         etAmount.setText("");
         etBillingDay.setText("");
+        selectedBillingDay = -1;
         loadRecurringList();
         Toast.makeText(this, "Gasto recurrente guardado", Toast.LENGTH_SHORT).show();
     }

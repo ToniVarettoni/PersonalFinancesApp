@@ -59,8 +59,11 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:hint="Día cobro (1-31)"
-                    android:inputType="number" />
+                    android:clickable="true"
+                    android:drawableEnd="@android:drawable/ic_menu_my_calendar"
+                    android:focusable="false"
+                    android:hint="Día de cobro"
+                    android:inputType="none" />
             </LinearLayout>
 
             <LinearLayout
