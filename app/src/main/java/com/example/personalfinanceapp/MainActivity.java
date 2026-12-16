@@ -29,6 +29,7 @@ import com.example.personalfinanceapp.data.remote.QuickChartRequest;
 import com.example.personalfinanceapp.ui.analytics.AnalyticsActivity;
 import com.example.personalfinanceapp.ui.auth.LoginActivity;
 import com.example.personalfinanceapp.ui.budget.SetBudgetDialogFragment;
+import com.example.personalfinanceapp.ui.rates.ExchangeRatesDialogFragment;
 import com.example.personalfinanceapp.ui.expense.AddExpenseActivity;
 import com.example.personalfinanceapp.ui.expense.ExpenseHistoryActivity;
 import com.example.personalfinanceapp.ui.recurring.RecurringExpensesActivity;
@@ -117,10 +118,7 @@ public class MainActivity extends AppCompatActivity {
 
         btnEditBudget.setOnClickListener(v -> showEditBudgetDialog());
 
-        btnSyncRates.setOnClickListener(v -> {
-            ExchangeRateSyncWorker.triggerImmediateSync(this);
-            Toast.makeText(this, getString(R.string.main_toast_syncing_rates), Toast.LENGTH_SHORT).show();
-        });
+        btnSyncRates.setOnClickListener(v -> showExchangeRatesDialog());
 
         btnLogout.setOnClickListener(v -> showLogoutConfirmationDialog());
 
@@ -211,6 +209,11 @@ public class MainActivity extends AppCompatActivity {
         SetBudgetDialogFragment fragment = SetBudgetDialogFragment.newInstance();
         fragment.setOnBudgetSavedListener(this::refreshDashboard);
         fragment.show(getSupportFragmentManager(), "set_budget_dialog");
+    }
+
+    private void showExchangeRatesDialog() {
+        ExchangeRatesDialogFragment fragment = ExchangeRatesDialogFragment.newInstance();
+        fragment.show(getSupportFragmentManager(), "exchange_rates_dialog");
     }
 
     private void shareMonthlySummary() {

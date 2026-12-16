@@ -27,7 +27,7 @@ import retrofit2.Response;
  */
 public final class ChartBuilderHelper {
 
-    public static final String COLOR_AVAILABLE_GREEN = "#4CAF50";
+    public static final String COLOR_AVAILABLE_GREEN = "#10B981";
 
     public interface ChartCallback {
         void onSuccess(Bitmap bitmap);
@@ -39,9 +39,11 @@ public final class ChartBuilderHelper {
     }
 
     /**
-     * Genera el gráfico de anillo (doughnut) del Dashboard:
-     * - Dinero disponible estrictamente en verde (#4CAF50).
-     * - Dinero gastado dividido por categoría con su color distintivo.
+     * Genera el gráfico de anillo (doughnut) del Dashboard optimizado para máxima legibilidad:
+     * - Lienzo ajustado (480x360) para que las fuentes resalten grandes en pantallas móviles.
+     * - Paleta vibrante y contraste alto (#1E293B para textos).
+     * - Leyendas en filas con texto en negrita y viñetas circulares.
+     * - Métrica central grande con porcentaje y total gastado.
      */
     public static QuickChartRequest buildBudgetDoughnutChart(
             double availableAmount,
@@ -52,8 +54,19 @@ public final class ChartBuilderHelper {
         JsonArray data = new JsonArray();
         JsonArray colors = new JsonArray();
 
+        double totalSpent = 0.0;
+        if (spentByCategory != null) {
+            for (ChartAggregate item : spentByCategory) {
+                if (item.getTotalAmount() > 0) {
+                    totalSpent += item.getTotalAmount();
+                }
+            }
+        }
+        double totalBudget = availableAmount + totalSpent;
+        double spentPercentage = totalBudget > 0 ? (totalSpent / totalBudget) * 100.0 : 0.0;
+
         if (availableAmount > 0) {
-            labels.add("Disponible (" + String.format(Locale.US, "%.0f %s", availableAmount, baseCurrency) + ")");
+            labels.add("Disponible: " + CurrencyUtils.formatAmount(availableAmount, baseCurrency));
             data.add(roundTwoDecimals(availableAmount));
             colors.add(COLOR_AVAILABLE_GREEN);
         }
@@ -61,7 +74,7 @@ public final class ChartBuilderHelper {
         if (spentByCategory != null) {
             for (ChartAggregate item : spentByCategory) {
                 if (item.getTotalAmount() > 0) {
-                    labels.add(item.getLabel());
+                    labels.add(item.getLabel() + ": " + CurrencyUtils.formatAmount(item.getTotalAmount(), baseCurrency));
                     data.add(roundTwoDecimals(item.getTotalAmount()));
                     colors.add(CurrencyUtils.getCategoryColor(item.getLabel()));
                 }
@@ -69,15 +82,15 @@ public final class ChartBuilderHelper {
         }
 
         if (data.size() == 0) {
-            labels.add("Sin datos");
+            labels.add("Sin presupuesto");
             data.add(1);
-            colors.add("#CFD8DC");
+            colors.add("#94A3B8");
         }
 
         JsonObject dataset = new JsonObject();
         dataset.add("data", data);
         dataset.add("backgroundColor", colors);
-        dataset.addProperty("borderWidth", 2);
+        dataset.addProperty("borderWidth", 3);
         dataset.addProperty("borderColor", "#FFFFFF");
 
         JsonArray datasets = new JsonArray();
@@ -87,19 +100,52 @@ public final class ChartBuilderHelper {
         chartData.add("labels", labels);
         chartData.add("datasets", datasets);
 
+        // Leyendas inferiores en filas con texto grande, oscuro (#1E293B) y en negrita
+        JsonObject legendLabels = new JsonObject();
+        legendLabels.addProperty("usePointStyle", true);
+        legendLabels.addProperty("padding", 14);
+        legendLabels.addProperty("fontSize", 16);
+        legendLabels.addProperty("fontStyle", "bold");
+        legendLabels.addProperty("fontColor", "#1E293B");
+
         JsonObject legend = new JsonObject();
         legend.addProperty("position", "bottom");
+        legend.add("labels", legendLabels);
+
+        // Métrica central grande y clara en el anillo
+        JsonObject centerLabelTop = new JsonObject();
+        centerLabelTop.addProperty("text", String.format(Locale.US, "%.0f%% GASTADO", spentPercentage));
+        centerLabelTop.addProperty("fontColor", "#0F172A");
+        centerLabelTop.addProperty("fontSize", "22");
+        centerLabelTop.addProperty("fontStyle", "bold");
+
+        JsonObject centerLabelBottom = new JsonObject();
+        centerLabelBottom.addProperty("text", CurrencyUtils.formatAmount(totalSpent, baseCurrency));
+        centerLabelBottom.addProperty("fontColor", "#EF4444");
+        centerLabelBottom.addProperty("fontSize", "16");
+        centerLabelBottom.addProperty("fontStyle", "bold");
+
+        JsonArray labelsArray = new JsonArray();
+        labelsArray.add(centerLabelTop);
+        labelsArray.add(centerLabelBottom);
+
+        JsonObject doughnutLabel = new JsonObject();
+        doughnutLabel.add("labels", labelsArray);
+
+        JsonObject plugins = new JsonObject();
+        plugins.add("doughnutlabel", doughnutLabel);
 
         JsonObject options = new JsonObject();
-        options.addProperty("cutoutPercentage", 62);
+        options.addProperty("cutoutPercentage", 65);
         options.add("legend", legend);
+        options.add("plugins", plugins);
 
         JsonObject chart = new JsonObject();
         chart.addProperty("type", "doughnut");
         chart.add("data", chartData);
         chart.add("options", options);
 
-        return new QuickChartRequest(600, 420, chart);
+        return new QuickChartRequest(480, 360, chart);
     }
 
     /**
@@ -119,12 +165,14 @@ public final class ChartBuilderHelper {
         } else {
             labels.add("Sin gastos");
             data.add(1);
-            colors.add("#CFD8DC");
+            colors.add("#94A3B8");
         }
 
         JsonObject dataset = new JsonObject();
         dataset.add("data", data);
         dataset.add("backgroundColor", colors);
+        dataset.addProperty("borderWidth", 2);
+        dataset.addProperty("borderColor", "#FFFFFF");
 
         JsonArray datasets = new JsonArray();
         datasets.add(dataset);
@@ -133,8 +181,16 @@ public final class ChartBuilderHelper {
         chartData.add("labels", labels);
         chartData.add("datasets", datasets);
 
+        JsonObject legendLabels = new JsonObject();
+        legendLabels.addProperty("usePointStyle", true);
+        legendLabels.addProperty("padding", 14);
+        legendLabels.addProperty("fontSize", 15);
+        legendLabels.addProperty("fontStyle", "bold");
+        legendLabels.addProperty("fontColor", "#1E293B");
+
         JsonObject legend = new JsonObject();
-        legend.addProperty("position", "right");
+        legend.addProperty("position", "bottom");
+        legend.add("labels", legendLabels);
 
         JsonObject options = new JsonObject();
         options.add("legend", legend);
@@ -144,7 +200,7 @@ public final class ChartBuilderHelper {
         chart.add("data", chartData);
         chart.add("options", options);
 
-        return new QuickChartRequest(650, 380, chart);
+        return new QuickChartRequest(480, 340, chart);
     }
 
     /**
@@ -155,7 +211,7 @@ public final class ChartBuilderHelper {
         return buildSimpleBarChart(
                 items,
                 "Gasto diario (" + baseCurrency + ")",
-                "#1976D2",
+                "#2563EB",
                 "Sin gastos este mes");
     }
 
@@ -167,7 +223,7 @@ public final class ChartBuilderHelper {
         return buildSimpleBarChart(
                 items,
                 "Total en " + baseCurrency,
-                "#00897B",
+                "#0D9488",
                 "Sin datos de divisas");
     }
 
@@ -204,6 +260,10 @@ public final class ChartBuilderHelper {
 
         JsonObject ticks = new JsonObject();
         ticks.addProperty("beginAtZero", true);
+        ticks.addProperty("fontSize", 14);
+        ticks.addProperty("fontStyle", "bold");
+        ticks.addProperty("fontColor", "#1E293B");
+
         JsonObject yAxis = new JsonObject();
         yAxis.add("ticks", ticks);
         JsonArray yAxes = new JsonArray();
@@ -220,7 +280,7 @@ public final class ChartBuilderHelper {
         chart.add("data", chartData);
         chart.add("options", options);
 
-        return new QuickChartRequest(650, 380, chart);
+        return new QuickChartRequest(480, 340, chart);
     }
 
     /**

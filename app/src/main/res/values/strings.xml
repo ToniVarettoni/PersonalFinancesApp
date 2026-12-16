@@ -185,4 +185,14 @@
     <string name="notification_recurring_item_format">%1$s (día %2$d)</string>
     <string name="notification_budget_title">Alerta de Presupuesto Bajo</string>
     <string name="notification_budget_message">Tu saldo disponible es %1$s (menos del 20 %% del presupuesto mensual).</string>
+    <!-- Dialog Exchange Rates & Converter -->
+    <string name="rates_dialog_title">Calculadora de Divisas</string>
+    <string name="rates_dialog_subtitle">Moneda Base: %1$s (Frankfurter API)</string>
+    <string name="rates_dialog_hint_amount">Monto</string>
+    <string name="rates_dialog_label_from">De:</string>
+    <string name="rates_dialog_btn_sync">Sincronizar</string>
+    <string name="rates_dialog_empty">Sin tasas registradas. Pulsa Sincronizar.</string>
+    <string name="rates_dialog_rate_format">1 %1$s = %2$.4f %3$s</string>
+    <string name="rates_dialog_result_format">= %1$,.2f %2$s</string>
+    <string name="rates_dialog_no_rate">Sin tasa disponible</string>
 </resources>
