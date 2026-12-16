@@ -15,6 +15,13 @@ public class SessionManager {
     private static final String KEY_BASE_CURRENCY = "logged_base_currency";
     private static final String KEY_REMEMBER_ME = "remember_me";
 
+    /**
+     * Indica si el usuario inició sesión durante la ejecución actual de la app.
+     * Al ser static vive en memoria: se pierde cuando Android cierra el proceso,
+     * así que "Mantener sesión iniciada" solo afecta al volver a abrir la app.
+     */
+    private static boolean sessionActiveInThisRun = false;
+
     private final SharedPreferences prefs;
 
     public SessionManager(Context context) {
@@ -23,6 +30,7 @@ public class SessionManager {
     }
 
     public void saveSession(long userId, String name, String email, String baseCurrency, boolean rememberMe) {
+        sessionActiveInThisRun = true;
         prefs.edit()
                 .putLong(KEY_USER_ID, userId)
                 .putString(KEY_USER_NAME, name)
@@ -37,7 +45,7 @@ public class SessionManager {
     }
 
     public boolean isLoggedIn() {
-        return getUserId() > 0 && isRememberMeEnabled();
+        return getUserId() > 0 && (isRememberMeEnabled() || sessionActiveInThisRun);
     }
 
     public boolean isRememberMeEnabled() {
@@ -65,6 +73,7 @@ public class SessionManager {
     }
 
     public void clearSession() {
+        sessionActiveInThisRun = false;
         prefs.edit().clear().apply();
     }
 }
