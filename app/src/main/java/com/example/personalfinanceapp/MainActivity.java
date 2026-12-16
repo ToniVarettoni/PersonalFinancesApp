@@ -30,6 +30,7 @@ import com.example.personalfinanceapp.data.model.MonthlyBudget;
 import com.example.personalfinanceapp.data.remote.QuickChartRequest;
 import com.example.personalfinanceapp.ui.analytics.AnalyticsActivity;
 import com.example.personalfinanceapp.ui.auth.LoginActivity;
+import com.example.personalfinanceapp.ui.budget.SetBudgetDialogFragment;
 import com.example.personalfinanceapp.ui.expense.AddExpenseActivity;
 import com.example.personalfinanceapp.ui.expense.ExpenseHistoryActivity;
 import com.example.personalfinanceapp.ui.recurring.RecurringExpensesActivity;
@@ -209,38 +210,9 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showEditBudgetDialog() {
-        String monthYear = FinanceRepository.getCurrentMonthYearKey();
-        MonthlyBudget current = repository.getMonthlyBudget(sessionManager.getUserId(), monthYear);
-
-        EditText input = new EditText(this);
-        input.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL);
-        input.setHint("Monto en " + sessionManager.getBaseCurrency());
-        if (current != null) {
-            input.setText(String.valueOf(current.getTotalAmount()));
-        }
-
-        new AlertDialog.Builder(this)
-                .setTitle("Presupuesto de " + monthYear)
-                .setView(input)
-                .setPositiveButton("Guardar", (dialog, which) -> {
-                    String raw = input.getText().toString().trim();
-                    if (raw.isEmpty()) {
-                        return;
-                    }
-                    try {
-                        double amount = Double.parseDouble(raw);
-                        if (amount < 0) {
-                            Toast.makeText(this, "El monto debe ser positivo", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        repository.saveMonthlyBudget(sessionManager.getUserId(), monthYear, amount);
-                        refreshDashboard();
-                    } catch (NumberFormatException e) {
-                        Toast.makeText(this, "Monto inválido", Toast.LENGTH_SHORT).show();
-                    }
-                })
-                .setNegativeButton("Cancelar", null)
-                .show();
+        SetBudgetDialogFragment fragment = SetBudgetDialogFragment.newInstance();
+        fragment.setOnBudgetSavedListener(this::refreshDashboard);
+        fragment.show(getSupportFragmentManager(), "set_budget_dialog");
     }
 
     private void shareMonthlySummary() {

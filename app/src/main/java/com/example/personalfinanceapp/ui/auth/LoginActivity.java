@@ -14,6 +14,7 @@ import com.example.personalfinanceapp.data.local.SessionManager;
 import com.example.personalfinanceapp.data.model.User;
 import com.example.personalfinanceapp.worker.ExchangeRateSyncWorker;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textfield.TextInputEditText;
 
 /**
@@ -64,7 +65,10 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        sessionManager.saveSession(user.getId(), user.getName(), user.getEmail(), user.getBaseCurrency());
+        MaterialCheckBox cbRememberMe = findViewById(R.id.cbRememberMe);
+        boolean rememberMe = cbRememberMe != null && cbRememberMe.isChecked();
+
+        sessionManager.saveSession(user.getId(), user.getName(), user.getEmail(), user.getBaseCurrency(), rememberMe);
         ExchangeRateSyncWorker.schedulePeriodicSync(this);
         ExchangeRateSyncWorker.triggerImmediateSync(this);
         navigateToMain();

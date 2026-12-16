@@ -131,9 +131,18 @@ public class ExpenseDetailActivity extends AppCompatActivity {
                 + (expense.getDescription() != null ? "\nNota: " + expense.getDescription() : "");
 
         Intent intent = new Intent(Intent.ACTION_SEND);
-        intent.setType("text/plain");
         intent.putExtra(Intent.EXTRA_SUBJECT, "Gasto: " + expense.getTitle());
         intent.putExtra(Intent.EXTRA_TEXT, text);
+
+        if (expense.getImageUri() != null && !expense.getImageUri().isEmpty()) {
+            Uri imageUri = Uri.parse(expense.getImageUri());
+            intent.setType("image/*");
+            intent.putExtra(Intent.EXTRA_STREAM, imageUri);
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } else {
+            intent.setType("text/plain");
+        }
+
         startActivity(Intent.createChooser(intent, "Compartir gasto"));
     }
 

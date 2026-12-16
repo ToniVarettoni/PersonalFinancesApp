@@ -13,6 +13,7 @@ public class SessionManager {
     private static final String KEY_USER_NAME = "logged_user_name";
     private static final String KEY_USER_EMAIL = "logged_user_email";
     private static final String KEY_BASE_CURRENCY = "logged_base_currency";
+    private static final String KEY_REMEMBER_ME = "remember_me";
 
     private final SharedPreferences prefs;
 
@@ -21,17 +22,26 @@ public class SessionManager {
                 .getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
     }
 
-    public void saveSession(long userId, String name, String email, String baseCurrency) {
+    public void saveSession(long userId, String name, String email, String baseCurrency, boolean rememberMe) {
         prefs.edit()
                 .putLong(KEY_USER_ID, userId)
                 .putString(KEY_USER_NAME, name)
                 .putString(KEY_USER_EMAIL, email)
                 .putString(KEY_BASE_CURRENCY, baseCurrency)
+                .putBoolean(KEY_REMEMBER_ME, rememberMe)
                 .apply();
     }
 
+    public void saveSession(long userId, String name, String email, String baseCurrency) {
+        saveSession(userId, name, email, baseCurrency, true);
+    }
+
     public boolean isLoggedIn() {
-        return getUserId() > 0;
+        return getUserId() > 0 && isRememberMeEnabled();
+    }
+
+    public boolean isRememberMeEnabled() {
+        return prefs.getBoolean(KEY_REMEMBER_ME, true);
     }
 
     public long getUserId() {
