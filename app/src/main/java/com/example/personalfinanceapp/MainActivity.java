@@ -89,8 +89,7 @@ public class MainActivity extends AppCompatActivity {
 
         bindViews();
         setupListeners();
-        BottomNavHelper.setup(this, BottomNavHelper.Tab.HOME);
-    }
+        BottomNavHelper.setup(this, BottomNavHelper.Tab.HOME);    }
 
     @Override
     protected void onNewIntent(Intent intent) {
