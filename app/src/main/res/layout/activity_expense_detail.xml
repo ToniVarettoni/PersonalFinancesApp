@@ -126,11 +126,16 @@
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnShareExpense"
                         android:layout_width="0dp"
-                        android:layout_height="wrap_content"
+                        android:layout_height="match_parent"
                         android:layout_marginHorizontal="4dp"
                         android:layout_weight="1"
                         android:backgroundTint="@color/primary"
-                        android:text="@string/common_share" />
+                        android:maxLines="1"
+                        android:text="@string/common_share"
+                        app:autoSizeMaxTextSize="14sp"
+                        app:autoSizeMinTextSize="10sp"
+                        app:autoSizeStepGranularity="1sp"
+                        app:autoSizeTextType="uniform" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/btnDeleteExpense"
