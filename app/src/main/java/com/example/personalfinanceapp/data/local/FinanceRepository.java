@@ -2,15 +2,19 @@ package com.example.personalfinanceapp.data.local;
 
 import android.content.Context;
 
+import com.example.personalfinanceapp.data.model.Category;
 import com.example.personalfinanceapp.data.model.ChartAggregate;
 import com.example.personalfinanceapp.data.model.ExchangeRate;
 import com.example.personalfinanceapp.data.model.Expense;
 import com.example.personalfinanceapp.data.model.MonthlyBudget;
 import com.example.personalfinanceapp.data.model.RecurringExpense;
 import com.example.personalfinanceapp.data.model.User;
+import com.example.personalfinanceapp.util.CurrencyUtils;
 import com.example.personalfinanceapp.util.PasswordUtils;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -26,6 +30,12 @@ public class FinanceRepository {
         this.dbHelper = FinanceDbHelper.getInstance(context);
     }
 
+    private static final String[] CUSTOM_CATEGORY_COLORS = {
+            "#FF5722", "#2196F3", "#FFC107", "#9C27B0",
+            "#00BCD4", "#E91E63", "#8BC34A", "#FF9800",
+            "#3F51B5", "#009688", "#607D8B"
+    };
+
     // ==================== AUTH & USERS ====================
 
     public long registerUser(String name, String email, String plainPassword, String baseCurrency) {
@@ -37,7 +47,11 @@ public class FinanceRepository {
         user.setEmail(email.trim().toLowerCase(Locale.ROOT));
         user.setPasswordHash(PasswordUtils.sha256(plainPassword));
         user.setBaseCurrency(baseCurrency.toUpperCase(Locale.ROOT));
-        return dbHelper.insertUser(user);
+        long id = dbHelper.insertUser(user);
+        if (id > 0) {
+            seedDefaultCategoriesIfEmpty(id);
+        }
+        return id;
     }
 
     public User login(String email, String plainPassword) {
@@ -96,6 +110,14 @@ public class FinanceRepository {
         return dbHelper.getExpensesByUserInRange(userId, bounds[0], bounds[1]);
     }
 
+    public List<Expense> getRecentExpenses(long userId, int limit) {
+        List<Expense> all = dbHelper.getExpensesByUser(userId);
+        if (all.size() <= limit) {
+            return all;
+        }
+        return new ArrayList<>(all.subList(0, limit));
+    }
+
     public boolean isRecurringAppliedThisMonth(long userId, String title) {
         long[] bounds = getCurrentMonthBounds();
         return dbHelper.hasRecurringExpenseAppliedInRange(userId, title, bounds[0], bounds[1]);
@@ -152,6 +174,52 @@ public class FinanceRepository {
 
     public List<ExchangeRate> getAllExchangeRates() {
         return dbHelper.getAllExchangeRates();
+    }
+
+    // ==================== CATEGORIES ====================
+
+    public void seedDefaultCategoriesIfEmpty(long userId) {
+        if (dbHelper.getCategoriesByUser(userId).isEmpty()) {
+            for (String cat : CurrencyUtils.EXPENSE_CATEGORIES) {
+                dbHelper.insertCategory(userId, cat, CurrencyUtils.getCategoryColor(cat));
+            }
+        }
+    }
+
+    public List<Category> getCategories(long userId) {
+        List<Category> list = dbHelper.getCategoriesByUser(userId);
+        if (list.isEmpty()) {
+            seedDefaultCategoriesIfEmpty(userId);
+            list = dbHelper.getCategoriesByUser(userId);
+        }
+        return list;
+    }
+
+    public List<String> getCategoryNames(long userId) {
+        List<Category> categories = getCategories(userId);
+        List<String> names = new ArrayList<>();
+        for (Category c : categories) {
+            names.add(c.getName());
+        }
+        return names;
+    }
+
+    public Map<String, String> getCategoryColorMap(long userId) {
+        Map<String, String> map = new HashMap<>();
+        for (Category c : getCategories(userId)) {
+            map.put(c.getName(), c.getColorHex());
+        }
+        return map;
+    }
+
+    public long addCategory(long userId, String name) {
+        List<Category> existing = dbHelper.getCategoriesByUser(userId);
+        String color = CUSTOM_CATEGORY_COLORS[existing.size() % CUSTOM_CATEGORY_COLORS.length];
+        return dbHelper.insertCategory(userId, name, color);
+    }
+
+    public int deleteCategory(long categoryId) {
+        return dbHelper.deleteCategory(categoryId);
     }
 
     /**

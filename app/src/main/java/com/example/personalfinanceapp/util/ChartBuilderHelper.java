@@ -16,6 +16,7 @@ import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 import okhttp3.ResponseBody;
 import retrofit2.Call;
@@ -23,11 +24,15 @@ import retrofit2.Callback;
 import retrofit2.Response;
 
 /**
- * Construye configuraciones JSON de Chart.js y descarga las imágenes PNG desde QuickChart API.
+ * Construye configuraciones JSON de Chart.js (optimizadas para tema oscuro minimalista)
+ * y descarga las imágenes PNG desde QuickChart API.
  */
 public final class ChartBuilderHelper {
 
-    public static final String COLOR_AVAILABLE_GREEN = "#10B981";
+    public static final String COLOR_AVAILABLE_GREEN = "#4CAF50";
+    private static final String LEGEND_TEXT_COLOR = "#E2E8F0";
+    private static final String AXIS_TEXT_COLOR = "#9CA3AF";
+    private static final String GRID_COLOR = "#262A32";
 
     public interface ChartCallback {
         void onSuccess(Bitmap bitmap);
@@ -38,35 +43,30 @@ public final class ChartBuilderHelper {
     private ChartBuilderHelper() {
     }
 
-    /**
-     * Genera el gráfico de anillo (doughnut) del Dashboard optimizado para máxima legibilidad:
-     * - Lienzo ajustado (480x360) para que las fuentes resalten grandes en pantallas móviles.
-     * - Paleta vibrante y contraste alto (#1E293B para textos).
-     * - Leyendas en filas con texto en negrita y viñetas circulares.
-     * - Métrica central grande con porcentaje y total gastado.
-     */
     public static QuickChartRequest buildBudgetDoughnutChart(
             double availableAmount,
             List<ChartAggregate> spentByCategory,
             String baseCurrency) {
+        return buildBudgetDoughnutChart(availableAmount, spentByCategory, baseCurrency, null);
+    }
+
+    /**
+     * Gráfico de anillo (doughnut) del Dashboard a ancho completo:
+     * - Dinero disponible estrictamente en verde (#4CAF50).
+     * - Dinero gastado dividido por categoría con su color distintivo.
+     */
+    public static QuickChartRequest buildBudgetDoughnutChart(
+            double availableAmount,
+            List<ChartAggregate> spentByCategory,
+            String baseCurrency,
+            Map<String, String> categoryColors) {
 
         JsonArray labels = new JsonArray();
         JsonArray data = new JsonArray();
         JsonArray colors = new JsonArray();
 
-        double totalSpent = 0.0;
-        if (spentByCategory != null) {
-            for (ChartAggregate item : spentByCategory) {
-                if (item.getTotalAmount() > 0) {
-                    totalSpent += item.getTotalAmount();
-                }
-            }
-        }
-        double totalBudget = availableAmount + totalSpent;
-        double spentPercentage = totalBudget > 0 ? (totalSpent / totalBudget) * 100.0 : 0.0;
-
         if (availableAmount > 0) {
-            labels.add("Disponible: " + CurrencyUtils.formatAmount(availableAmount, baseCurrency));
+            labels.add("Disponible (" + String.format(Locale.US, "%.0f %s", availableAmount, baseCurrency) + ")");
             data.add(roundTwoDecimals(availableAmount));
             colors.add(COLOR_AVAILABLE_GREEN);
         }
@@ -74,9 +74,9 @@ public final class ChartBuilderHelper {
         if (spentByCategory != null) {
             for (ChartAggregate item : spentByCategory) {
                 if (item.getTotalAmount() > 0) {
-                    labels.add(item.getLabel() + ": " + CurrencyUtils.formatAmount(item.getTotalAmount(), baseCurrency));
+                    labels.add(item.getLabel());
                     data.add(roundTwoDecimals(item.getTotalAmount()));
-                    colors.add(CurrencyUtils.getCategoryColor(item.getLabel()));
+                    colors.add(resolveColor(item.getLabel(), categoryColors));
                 }
             }
         }
@@ -84,14 +84,14 @@ public final class ChartBuilderHelper {
         if (data.size() == 0) {
             labels.add("Sin presupuesto");
             data.add(1);
-            colors.add("#94A3B8");
+            colors.add("#2A2F37");
         }
 
         JsonObject dataset = new JsonObject();
         dataset.add("data", data);
         dataset.add("backgroundColor", colors);
         dataset.addProperty("borderWidth", 3);
-        dataset.addProperty("borderColor", "#FFFFFF");
+        dataset.addProperty("borderColor", "#000000");
 
         JsonArray datasets = new JsonArray();
         datasets.add(dataset);
@@ -100,58 +100,37 @@ public final class ChartBuilderHelper {
         chartData.add("labels", labels);
         chartData.add("datasets", datasets);
 
-        // Leyendas inferiores en filas con texto grande, oscuro (#1E293B) y en negrita
         JsonObject legendLabels = new JsonObject();
-        legendLabels.addProperty("usePointStyle", true);
-        legendLabels.addProperty("padding", 14);
-        legendLabels.addProperty("fontSize", 16);
-        legendLabels.addProperty("fontStyle", "bold");
-        legendLabels.addProperty("fontColor", "#1E293B");
+        legendLabels.addProperty("fontColor", LEGEND_TEXT_COLOR);
+        legendLabels.addProperty("fontSize", 12);
+        legendLabels.addProperty("boxWidth", 12);
 
         JsonObject legend = new JsonObject();
         legend.addProperty("position", "bottom");
         legend.add("labels", legendLabels);
 
-        // Métrica central grande y clara en el anillo
-        JsonObject centerLabelTop = new JsonObject();
-        centerLabelTop.addProperty("text", String.format(Locale.US, "%.0f%% GASTADO", spentPercentage));
-        centerLabelTop.addProperty("fontColor", "#0F172A");
-        centerLabelTop.addProperty("fontSize", "22");
-        centerLabelTop.addProperty("fontStyle", "bold");
-
-        JsonObject centerLabelBottom = new JsonObject();
-        centerLabelBottom.addProperty("text", CurrencyUtils.formatAmount(totalSpent, baseCurrency));
-        centerLabelBottom.addProperty("fontColor", "#EF4444");
-        centerLabelBottom.addProperty("fontSize", "16");
-        centerLabelBottom.addProperty("fontStyle", "bold");
-
-        JsonArray labelsArray = new JsonArray();
-        labelsArray.add(centerLabelTop);
-        labelsArray.add(centerLabelBottom);
-
-        JsonObject doughnutLabel = new JsonObject();
-        doughnutLabel.add("labels", labelsArray);
-
-        JsonObject plugins = new JsonObject();
-        plugins.add("doughnutlabel", doughnutLabel);
-
         JsonObject options = new JsonObject();
-        options.addProperty("cutoutPercentage", 65);
+        options.addProperty("cutoutPercentage", 66);
         options.add("legend", legend);
-        options.add("plugins", plugins);
 
         JsonObject chart = new JsonObject();
         chart.addProperty("type", "doughnut");
         chart.add("data", chartData);
         chart.add("options", options);
 
-        return new QuickChartRequest(480, 360, chart);
+        return new QuickChartRequest(760, 460, chart);
+    }
+
+    public static QuickChartRequest buildCategoryPieChart(List<ChartAggregate> items) {
+        return buildCategoryPieChart(items, null);
     }
 
     /**
      * Gráfico de pastel (pie) para gasto por categoría.
      */
-    public static QuickChartRequest buildCategoryPieChart(List<ChartAggregate> items) {
+    public static QuickChartRequest buildCategoryPieChart(
+            List<ChartAggregate> items, Map<String, String> categoryColors) {
+
         JsonArray labels = new JsonArray();
         JsonArray data = new JsonArray();
         JsonArray colors = new JsonArray();
@@ -160,19 +139,19 @@ public final class ChartBuilderHelper {
             for (ChartAggregate item : items) {
                 labels.add(item.getLabel());
                 data.add(roundTwoDecimals(item.getTotalAmount()));
-                colors.add(CurrencyUtils.getCategoryColor(item.getLabel()));
+                colors.add(resolveColor(item.getLabel(), categoryColors));
             }
         } else {
             labels.add("Sin gastos");
             data.add(1);
-            colors.add("#94A3B8");
+            colors.add("#2A2F37");
         }
 
         JsonObject dataset = new JsonObject();
         dataset.add("data", data);
         dataset.add("backgroundColor", colors);
         dataset.addProperty("borderWidth", 2);
-        dataset.addProperty("borderColor", "#FFFFFF");
+        dataset.addProperty("borderColor", "#121417");
 
         JsonArray datasets = new JsonArray();
         datasets.add(dataset);
@@ -182,14 +161,11 @@ public final class ChartBuilderHelper {
         chartData.add("datasets", datasets);
 
         JsonObject legendLabels = new JsonObject();
-        legendLabels.addProperty("usePointStyle", true);
-        legendLabels.addProperty("padding", 14);
-        legendLabels.addProperty("fontSize", 15);
-        legendLabels.addProperty("fontStyle", "bold");
-        legendLabels.addProperty("fontColor", "#1E293B");
+        legendLabels.addProperty("fontColor", LEGEND_TEXT_COLOR);
+        legendLabels.addProperty("boxWidth", 12);
 
         JsonObject legend = new JsonObject();
-        legend.addProperty("position", "bottom");
+        legend.addProperty("position", "right");
         legend.add("labels", legendLabels);
 
         JsonObject options = new JsonObject();
@@ -200,7 +176,7 @@ public final class ChartBuilderHelper {
         chart.add("data", chartData);
         chart.add("options", options);
 
-        return new QuickChartRequest(480, 340, chart);
+        return new QuickChartRequest(680, 380, chart);
     }
 
     /**
@@ -211,7 +187,7 @@ public final class ChartBuilderHelper {
         return buildSimpleBarChart(
                 items,
                 "Gasto diario (" + baseCurrency + ")",
-                "#2563EB",
+                "#22C55E",
                 "Sin gastos este mes");
     }
 
@@ -223,7 +199,7 @@ public final class ChartBuilderHelper {
         return buildSimpleBarChart(
                 items,
                 "Total en " + baseCurrency,
-                "#0D9488",
+                "#4CAF50",
                 "Sin datos de divisas");
     }
 
@@ -258,21 +234,38 @@ public final class ChartBuilderHelper {
         chartData.add("labels", labels);
         chartData.add("datasets", datasets);
 
-        JsonObject ticks = new JsonObject();
-        ticks.addProperty("beginAtZero", true);
-        ticks.addProperty("fontSize", 14);
-        ticks.addProperty("fontStyle", "bold");
-        ticks.addProperty("fontColor", "#1E293B");
+        JsonObject legendLabels = new JsonObject();
+        legendLabels.addProperty("fontColor", LEGEND_TEXT_COLOR);
+        JsonObject legend = new JsonObject();
+        legend.add("labels", legendLabels);
 
+        JsonObject yTicks = new JsonObject();
+        yTicks.addProperty("beginAtZero", true);
+        yTicks.addProperty("fontColor", AXIS_TEXT_COLOR);
+        JsonObject yGrid = new JsonObject();
+        yGrid.addProperty("color", GRID_COLOR);
         JsonObject yAxis = new JsonObject();
-        yAxis.add("ticks", ticks);
+        yAxis.add("ticks", yTicks);
+        yAxis.add("gridLines", yGrid);
         JsonArray yAxes = new JsonArray();
         yAxes.add(yAxis);
 
+        JsonObject xTicks = new JsonObject();
+        xTicks.addProperty("fontColor", AXIS_TEXT_COLOR);
+        JsonObject xGrid = new JsonObject();
+        xGrid.addProperty("color", GRID_COLOR);
+        JsonObject xAxis = new JsonObject();
+        xAxis.add("ticks", xTicks);
+        xAxis.add("gridLines", xGrid);
+        JsonArray xAxes = new JsonArray();
+        xAxes.add(xAxis);
+
         JsonObject scales = new JsonObject();
         scales.add("yAxes", yAxes);
+        scales.add("xAxes", xAxes);
 
         JsonObject options = new JsonObject();
+        options.add("legend", legend);
         options.add("scales", scales);
 
         JsonObject chart = new JsonObject();
@@ -280,7 +273,14 @@ public final class ChartBuilderHelper {
         chart.add("data", chartData);
         chart.add("options", options);
 
-        return new QuickChartRequest(480, 340, chart);
+        return new QuickChartRequest(680, 380, chart);
+    }
+
+    private static String resolveColor(String category, Map<String, String> customMap) {
+        if (customMap != null && customMap.containsKey(category)) {
+            return customMap.get(category);
+        }
+        return CurrencyUtils.getCategoryColor(category);
     }
 
     /**

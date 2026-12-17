@@ -43,6 +43,7 @@ import java.io.IOException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -70,6 +71,7 @@ public class AddExpenseActivity extends AppCompatActivity {
     private SessionManager sessionManager;
 
     private Expense editingExpense;
+    private List<String> userCategories;
     private Uri selectedImageUri;
     private Uri pendingCameraUri;
 
@@ -144,7 +146,9 @@ public class AddExpenseActivity extends AppCompatActivity {
         if (currencyIndex >= 0) {
             spCurrency.setSelection(currencyIndex);
         }
-        int categoryIndex = CurrencyUtils.EXPENSE_CATEGORIES.indexOf(editingExpense.getCategory());
+        int categoryIndex = userCategories != null
+                ? userCategories.indexOf(editingExpense.getCategory())
+                : -1;
         if (categoryIndex >= 0) {
             spCategory.setSelection(categoryIndex);
         }
@@ -175,8 +179,9 @@ public class AddExpenseActivity extends AppCompatActivity {
             spCurrency.setSelection(baseIndex);
         }
 
+        userCategories = repository.getCategoryNames(sessionManager.getUserId());
         ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, CurrencyUtils.EXPENSE_CATEGORIES);
+                this, android.R.layout.simple_spinner_item, userCategories);
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spCategory.setAdapter(categoryAdapter);
     }

@@ -6,6 +6,7 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import com.example.personalfinanceapp.data.model.Category;
 import com.example.personalfinanceapp.data.model.ChartAggregate;
 import com.example.personalfinanceapp.data.model.ExchangeRate;
 import com.example.personalfinanceapp.data.model.Expense;
@@ -23,7 +24,7 @@ import java.util.Map;
 public class FinanceDbHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "personal_finance.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 2;
 
     // Tabla users
     public static final String TABLE_USERS = "users";
@@ -70,6 +71,13 @@ public class FinanceDbHelper extends SQLiteOpenHelper {
     public static final String COL_RATE_CURRENCY_CODE = "currency_code";
     public static final String COL_RATE_TO_BASE = "rate_to_base";
     public static final String COL_RATE_LAST_UPDATED = "last_updated";
+
+    // Tabla categories
+    public static final String TABLE_CATEGORIES = "categories";
+    public static final String COL_CATEGORY_ID = "id";
+    public static final String COL_CATEGORY_USER_ID = "user_id";
+    public static final String COL_CATEGORY_NAME = "name";
+    public static final String COL_CATEGORY_COLOR_HEX = "color_hex";
 
     private static volatile FinanceDbHelper instance;
 
@@ -145,16 +153,26 @@ public class FinanceDbHelper extends SQLiteOpenHelper {
                 + COL_RATE_TO_BASE + " REAL NOT NULL, "
                 + COL_RATE_LAST_UPDATED + " INTEGER NOT NULL"
                 + ");");
+
+        createCategoriesTable(db);
+    }
+
+    private void createCategoriesTable(SQLiteDatabase db) {
+        db.execSQL("CREATE TABLE IF NOT EXISTS " + TABLE_CATEGORIES + " ("
+                + COL_CATEGORY_ID + " INTEGER PRIMARY KEY AUTOINCREMENT, "
+                + COL_CATEGORY_USER_ID + " INTEGER NOT NULL, "
+                + COL_CATEGORY_NAME + " TEXT NOT NULL, "
+                + COL_CATEGORY_COLOR_HEX + " TEXT NOT NULL, "
+                + "UNIQUE(" + COL_CATEGORY_USER_ID + ", " + COL_CATEGORY_NAME + "), "
+                + "FOREIGN KEY(" + COL_CATEGORY_USER_ID + ") REFERENCES " + TABLE_USERS + "(" + COL_USER_ID + ") ON DELETE CASCADE"
+                + ");");
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_EXCHANGE_RATES);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_RECURRING_EXPENSES);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_EXPENSES);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_MONTHLY_BUDGETS);
-        db.execSQL("DROP TABLE IF EXISTS " + TABLE_USERS);
-        onCreate(db);
+        if (oldVersion < 2) {
+            createCategoriesTable(db);
+        }
     }
 
     // ==================== USERS ====================
@@ -567,5 +585,40 @@ public class FinanceDbHelper extends SQLiteOpenHelper {
     public void clearExchangeRates() {
         SQLiteDatabase db = getWritableDatabase();
         db.delete(TABLE_EXCHANGE_RATES, null, null);
+    }
+
+    // ==================== CATEGORIES ====================
+
+    public long insertCategory(long userId, String name, String colorHex) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues values = new ContentValues();
+        values.put(COL_CATEGORY_USER_ID, userId);
+        values.put(COL_CATEGORY_NAME, name.trim());
+        values.put(COL_CATEGORY_COLOR_HEX, colorHex);
+        return db.insertWithOnConflict(TABLE_CATEGORIES, null, values, SQLiteDatabase.CONFLICT_IGNORE);
+    }
+
+    public int deleteCategory(long categoryId) {
+        SQLiteDatabase db = getWritableDatabase();
+        return db.delete(TABLE_CATEGORIES, COL_CATEGORY_ID + " = ?",
+                new String[]{String.valueOf(categoryId)});
+    }
+
+    public List<Category> getCategoriesByUser(long userId) {
+        List<Category> list = new ArrayList<>();
+        SQLiteDatabase db = getReadableDatabase();
+        try (Cursor cursor = db.query(TABLE_CATEGORIES, null,
+                COL_CATEGORY_USER_ID + " = ?", new String[]{String.valueOf(userId)},
+                null, null, COL_CATEGORY_ID + " ASC")) {
+            while (cursor.moveToNext()) {
+                list.add(new Category(
+                        cursor.getLong(cursor.getColumnIndexOrThrow(COL_CATEGORY_ID)),
+                        cursor.getLong(cursor.getColumnIndexOrThrow(COL_CATEGORY_USER_ID)),
+                        cursor.getString(cursor.getColumnIndexOrThrow(COL_CATEGORY_NAME)),
+                        cursor.getString(cursor.getColumnIndexOrThrow(COL_CATEGORY_COLOR_HEX))
+                ));
+            }
+        }
+        return list;
     }
 }

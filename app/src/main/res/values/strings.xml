@@ -195,4 +195,43 @@
     <string name="rates_dialog_rate_format">1 %1$s = %2$.4f %3$s</string>
     <string name="rates_dialog_result_format">= %1$,.2f %2$s</string>
     <string name="rates_dialog_no_rate">Sin tasa disponible</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_home">Inicio</string>
+    <string name="nav_stats">Estadísticas</string>
+    <string name="nav_settings">Ajustes</string>
+
+    <!-- Minimalist Home -->
+    <string name="home_recent_expenses_title">Últimos gastos</string>
+    <string name="home_recent_expenses_empty">No hay gastos recientes</string>
+    <string name="home_view_full_history">Ver historial completo</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_greeting">Hola %1$s</string>
+    <string name="settings_subtitle">Configuración y preferencias</string>
+    <string name="settings_btn_edit_expense_info">Editar información de gastos</string>
+    <string name="settings_btn_recurring">Suscripciones y gastos fijos</string>
+    <string name="settings_btn_view_rates">Ver tasas</string>
+    <string name="settings_btn_share_summary">Compartir resumen mensual</string>
+    <string name="settings_btn_logout">Cerrar sesión</string>
+
+    <!-- Expense Settings Screen -->
+    <string name="expense_settings_toolbar_title">Información de gastos</string>
+    <string name="expense_settings_section_currency">Moneda principal</string>
+    <string name="expense_settings_btn_save_currency">Guardar moneda</string>
+    <string name="expense_settings_currency_saved">Moneda principal actualizada</string>
+    <string name="expense_settings_section_budget">Presupuesto mensual (%1$s)</string>
+    <string name="expense_settings_btn_save_budget">Guardar presupuesto</string>
+    <string name="expense_settings_section_categories">Categorías</string>
+    <string name="expense_settings_hint_new_category">Nueva categoría</string>
+    <string name="expense_settings_btn_add_category">Añadir</string>
+    <string name="expense_settings_category_added">Categoría añadida</string>
+    <string name="expense_settings_category_exists">La categoría ya existe</string>
+    <string name="expense_settings_category_empty">Ingresa un nombre de categoría</string>
+    <string name="expense_settings_category_last_warning">Debe quedar al menos una categoría</string>
+
+    <!-- Exchange Rates Screen -->
+    <string name="rates_screen_toolbar_title">Tasas de Cambio</string>
+    <string name="rates_screen_updating">Actualizando tasas...</string>
+    <string name="rates_screen_updated_at">Actualizado: %1$s</string>
 </resources>

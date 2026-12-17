@@ -20,7 +20,7 @@
             android:id="@+id/ivItemReceipt"
             android:layout_width="56dp"
             android:layout_height="56dp"
-            android:background="#E2E8F0"
+            android:background="@color/surface_elevated"
             android:contentDescription="@string/item_expense_receipt_desc"
             android:scaleType="centerCrop" />
 

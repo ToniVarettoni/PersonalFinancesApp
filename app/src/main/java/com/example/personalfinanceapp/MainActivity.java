@@ -3,36 +3,33 @@ package com.example.personalfinanceapp;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
-import androidx.core.view.ViewCompat;
 
 import com.example.personalfinanceapp.data.local.FinanceRepository;
 import com.example.personalfinanceapp.data.local.SessionManager;
 import com.example.personalfinanceapp.data.model.ChartAggregate;
+import com.example.personalfinanceapp.data.model.Expense;
 import com.example.personalfinanceapp.data.model.MonthlyBudget;
 import com.example.personalfinanceapp.data.remote.QuickChartRequest;
-import com.example.personalfinanceapp.ui.analytics.AnalyticsActivity;
 import com.example.personalfinanceapp.ui.auth.LoginActivity;
-import com.example.personalfinanceapp.ui.budget.SetBudgetDialogFragment;
-import com.example.personalfinanceapp.ui.rates.ExchangeRatesDialogFragment;
+import com.example.personalfinanceapp.ui.common.BottomNavHelper;
 import com.example.personalfinanceapp.ui.expense.AddExpenseActivity;
+import com.example.personalfinanceapp.ui.expense.ExpenseCustomAdapter;
+import com.example.personalfinanceapp.ui.expense.ExpenseDetailActivity;
 import com.example.personalfinanceapp.ui.expense.ExpenseHistoryActivity;
-import com.example.personalfinanceapp.ui.recurring.RecurringExpensesActivity;
 import com.example.personalfinanceapp.util.ChartBuilderHelper;
 import com.example.personalfinanceapp.util.CurrencyUtils;
 import com.example.personalfinanceapp.util.NotificationHelper;
@@ -40,27 +37,33 @@ import com.example.personalfinanceapp.worker.ExchangeRateSyncWorker;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.List;
+import java.util.Map;
 
 /**
- * Dashboard principal: gestión de presupuesto mensual, gráfico de anillo con QuickChart
- * y navegación hacia gastos, historial, suscripciones y estadísticas.
+ * Pantalla principal minimalista (Home):
+ * - Gráfico de anillo a ancho completo (sin caja flotante).
+ * - Últimos 5 gastos y acceso al historial completo.
+ * - Botón para añadir gasto y barra inferior de 3 iconos.
  */
 public class MainActivity extends AppCompatActivity {
+
+    private static final int RECENT_EXPENSES_LIMIT = 5;
 
     private SessionManager sessionManager;
     private FinanceRepository repository;
 
-    private TextView tvWelcomeUser;
     private TextView tvCurrentMonth;
     private TextView tvBudgetTotal;
     private TextView tvBudgetSpent;
     private TextView tvBudgetAvailable;
     private ImageView ivDoughnutChart;
     private ProgressBar pbChartLoading;
+    private LinearLayout llRecentExpenses;
+    private TextView tvEmptyExpenses;
 
     private final ActivityResultLauncher<String> notificationPermissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
-                // No-op: NotificationHelper checks permission before posting.
+                // NotificationHelper verifica el permiso antes de publicar.
             });
 
     @Override
@@ -86,55 +89,44 @@ public class MainActivity extends AppCompatActivity {
 
         bindViews();
         setupListeners();
+        BottomNavHelper.setup(this, BottomNavHelper.Tab.HOME);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         if (sessionManager != null && sessionManager.isLoggedIn()) {
+            BottomNavHelper.setup(this, BottomNavHelper.Tab.HOME);
             refreshDashboard();
         }
     }
 
     private void bindViews() {
-        tvWelcomeUser = findViewById(R.id.tvWelcomeUser);
         tvCurrentMonth = findViewById(R.id.tvCurrentMonth);
         tvBudgetTotal = findViewById(R.id.tvBudgetTotal);
         tvBudgetSpent = findViewById(R.id.tvBudgetSpent);
         tvBudgetAvailable = findViewById(R.id.tvBudgetAvailable);
         ivDoughnutChart = findViewById(R.id.ivDoughnutChart);
         pbChartLoading = findViewById(R.id.pbChartLoading);
+        llRecentExpenses = findViewById(R.id.llRecentExpenses);
+        tvEmptyExpenses = findViewById(R.id.tvHomeEmptyExpenses);
     }
 
     private void setupListeners() {
-        MaterialButton btnEditBudget = findViewById(R.id.btnEditBudget);
-        MaterialButton btnSyncRates = findViewById(R.id.btnSyncRates);
-        MaterialButton btnLogout = findViewById(R.id.btnLogout);
-        MaterialButton btnNavAddExpense = findViewById(R.id.btnNavAddExpense);
-        MaterialButton btnNavHistory = findViewById(R.id.btnNavHistory);
-        MaterialButton btnNavRecurring = findViewById(R.id.btnNavRecurring);
-        MaterialButton btnNavAnalytics = findViewById(R.id.btnNavAnalytics);
-        MaterialButton btnShareSummary = findViewById(R.id.btnShareMonthlySummary);
+        TextView tvViewFullHistory = findViewById(R.id.tvViewFullHistory);
+        MaterialButton btnAddExpense = findViewById(R.id.btnNavAddExpense);
 
-        btnEditBudget.setOnClickListener(v -> showEditBudgetDialog());
-
-        btnSyncRates.setOnClickListener(v -> showExchangeRatesDialog());
-
-        btnLogout.setOnClickListener(v -> showLogoutConfirmationDialog());
-
-        btnNavAddExpense.setOnClickListener(v ->
-                startActivity(new Intent(this, AddExpenseActivity.class)));
-
-        btnNavHistory.setOnClickListener(v ->
+        tvViewFullHistory.setOnClickListener(v ->
                 startActivity(new Intent(this, ExpenseHistoryActivity.class)));
 
-        btnNavRecurring.setOnClickListener(v ->
-                startActivity(new Intent(this, RecurringExpensesActivity.class)));
-
-        btnNavAnalytics.setOnClickListener(v ->
-                startActivity(new Intent(this, AnalyticsActivity.class)));
-
-        btnShareSummary.setOnClickListener(v -> shareMonthlySummary());
+        btnAddExpense.setOnClickListener(v ->
+                startActivity(new Intent(this, AddExpenseActivity.class)));
     }
 
     private void refreshDashboard() {
@@ -142,7 +134,6 @@ public class MainActivity extends AppCompatActivity {
         String baseCurrency = sessionManager.getBaseCurrency();
         String monthYear = FinanceRepository.getCurrentMonthYearKey();
 
-        tvWelcomeUser.setText(getString(R.string.main_welcome_user, sessionManager.getUserName()));
         tvCurrentMonth.setText(getString(R.string.main_period_format, monthYear, baseCurrency));
 
         MonthlyBudget budget = repository.getMonthlyBudget(userId, monthYear);
@@ -150,18 +141,49 @@ public class MainActivity extends AppCompatActivity {
         double totalSpent = repository.getCurrentMonthSpent(userId);
         double available = Math.max(0.0, totalBudget - totalSpent);
 
-        tvBudgetTotal.setText(CurrencyUtils.formatAmount(totalBudget, baseCurrency));
-        tvBudgetSpent.setText(CurrencyUtils.formatAmount(totalSpent, baseCurrency));
         tvBudgetAvailable.setText(CurrencyUtils.formatAmount(available, baseCurrency));
+        tvBudgetTotal.setText(getString(R.string.main_label_budget_total) + ": "
+                + CurrencyUtils.formatAmount(totalBudget, baseCurrency));
+        tvBudgetSpent.setText(getString(R.string.main_label_budget_spent) + ": "
+                + CurrencyUtils.formatAmount(totalSpent, baseCurrency));
 
         List<ChartAggregate> spentByCategory = repository.getCurrentMonthSpentByCategory(userId);
-        loadDoughnutChart(available, spentByCategory, baseCurrency);
+        Map<String, String> categoryColors = repository.getCategoryColorMap(userId);
+        loadDoughnutChart(available, spentByCategory, baseCurrency, categoryColors);
+
+        renderRecentExpenses(userId, baseCurrency);
     }
 
-    private void loadDoughnutChart(double available, List<ChartAggregate> spentByCategory, String baseCurrency) {
+    private void renderRecentExpenses(long userId, String baseCurrency) {
+        llRecentExpenses.removeAllViews();
+        List<Expense> recent = repository.getRecentExpenses(userId, RECENT_EXPENSES_LIMIT);
+        if (recent.isEmpty()) {
+            tvEmptyExpenses.setVisibility(View.VISIBLE);
+            return;
+        }
+        tvEmptyExpenses.setVisibility(View.GONE);
+        ExpenseCustomAdapter adapter = new ExpenseCustomAdapter(this, recent, baseCurrency);
+        for (int i = 0; i < adapter.getCount(); i++) {
+            final Expense expense = adapter.getItem(i);
+            View row = adapter.getView(i, null, llRecentExpenses);
+            row.setOnClickListener(v -> {
+                Intent intent = new Intent(MainActivity.this, ExpenseDetailActivity.class);
+                intent.putExtra(ExpenseHistoryActivity.EXTRA_EXPENSE_ID, expense.getId());
+                startActivity(intent);
+            });
+            llRecentExpenses.addView(row);
+        }
+    }
+
+    private void loadDoughnutChart(
+            double available,
+            List<ChartAggregate> spentByCategory,
+            String baseCurrency,
+            Map<String, String> categoryColors) {
+
         pbChartLoading.setVisibility(View.VISIBLE);
         QuickChartRequest request = ChartBuilderHelper.buildBudgetDoughnutChart(
-                available, spentByCategory, baseCurrency);
+                available, spentByCategory, baseCurrency, categoryColors);
 
         ChartBuilderHelper.fetchChartBitmap(request, new ChartBuilderHelper.ChartCallback() {
             @Override
@@ -176,77 +198,6 @@ public class MainActivity extends AppCompatActivity {
                 Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show();
             }
         });
-    }
-
-    private void showLogoutConfirmationDialog() {
-        AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle(R.string.main_logout_dialog_title)
-                .setMessage(R.string.main_logout_dialog_msg)
-                .setPositiveButton(R.string.main_btn_logout, (d, which) -> {
-                    sessionManager.clearSession();
-                    Intent intent = new Intent(this, LoginActivity.class);
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    startActivity(intent);
-                    finish();
-                })
-                .setNegativeButton(R.string.common_cancel, null)
-                .create();
-
-        dialog.setOnShowListener(d -> {
-            Button positiveButton = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-            if (positiveButton != null) {
-                int red = ContextCompat.getColor(this, R.color.danger);
-                int white = ContextCompat.getColor(this, R.color.white);
-                ViewCompat.setBackgroundTintList(positiveButton, ColorStateList.valueOf(red));
-                positiveButton.setBackgroundColor(red);
-                positiveButton.setTextColor(white);
-            }
-        });
-        dialog.show();
-    }
-
-    private void showEditBudgetDialog() {
-        SetBudgetDialogFragment fragment = SetBudgetDialogFragment.newInstance();
-        fragment.setOnBudgetSavedListener(this::refreshDashboard);
-        fragment.show(getSupportFragmentManager(), "set_budget_dialog");
-    }
-
-    private void showExchangeRatesDialog() {
-        ExchangeRatesDialogFragment fragment = ExchangeRatesDialogFragment.newInstance();
-        fragment.show(getSupportFragmentManager(), "exchange_rates_dialog");
-    }
-
-    private void shareMonthlySummary() {
-        long userId = sessionManager.getUserId();
-        String baseCurrency = sessionManager.getBaseCurrency();
-        String monthYear = FinanceRepository.getCurrentMonthYearKey();
-
-        MonthlyBudget budget = repository.getMonthlyBudget(userId, monthYear);
-        double totalBudget = budget != null ? budget.getTotalAmount() : 0.0;
-        double totalSpent = repository.getCurrentMonthSpent(userId);
-        double available = Math.max(0.0, totalBudget - totalSpent);
-        List<ChartAggregate> categories = repository.getCurrentMonthSpentByCategory(userId);
-
-        StringBuilder sb = new StringBuilder();
-        sb.append(getString(R.string.main_share_summary_title, monthYear)).append("\n");
-        sb.append(getString(R.string.main_share_summary_budget, CurrencyUtils.formatAmount(totalBudget, baseCurrency))).append("\n");
-        sb.append(getString(R.string.main_share_summary_spent, CurrencyUtils.formatAmount(totalSpent, baseCurrency))).append("\n");
-        sb.append(getString(R.string.main_share_summary_available, CurrencyUtils.formatAmount(available, baseCurrency))).append("\n\n");
-        sb.append(getString(R.string.main_share_summary_by_category)).append("\n");
-        if (categories.isEmpty()) {
-            sb.append(getString(R.string.main_share_summary_no_expenses)).append("\n");
-        } else {
-            for (ChartAggregate item : categories) {
-                sb.append(getString(R.string.main_share_summary_item, item.getLabel(),
-                        CurrencyUtils.formatAmount(item.getTotalAmount(), baseCurrency))).append("\n");
-            }
-        }
-
-        Intent shareIntent = new Intent(Intent.ACTION_SEND);
-        shareIntent.setType("text/plain");
-        shareIntent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.main_share_summary_title, monthYear));
-        shareIntent.putExtra(Intent.EXTRA_TEXT, sb.toString());
-        startActivity(Intent.createChooser(shareIntent, getString(R.string.main_share_chooser_title)));
     }
 
     private void requestNotificationPermissionIfNeeded() {

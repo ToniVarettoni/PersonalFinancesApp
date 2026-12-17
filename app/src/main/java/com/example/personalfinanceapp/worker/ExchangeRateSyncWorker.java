@@ -41,7 +41,8 @@ import retrofit2.Response;
  */
 public class ExchangeRateSyncWorker extends Worker {
 
-    private static final String PERIODIC_WORK_NAME = "exchange_rate_periodic_sync";
+    private static final String LEGACY_PERIODIC_WORK_NAME = "exchange_rate_periodic_sync";
+    private static final String PERIODIC_WORK_NAME = "exchange_rate_daily_midnight_sync";
 
     public ExchangeRateSyncWorker(@NonNull Context context, @NonNull WorkerParameters workerParams) {
         super(context, workerParams);
@@ -153,21 +154,33 @@ public class ExchangeRateSyncWorker extends Worker {
     }
 
     public static void schedulePeriodicSync(Context context) {
+        WorkManager workManager = WorkManager.getInstance(context.getApplicationContext());
+        workManager.cancelUniqueWork(LEGACY_PERIODIC_WORK_NAME);
+
         Constraints constraints = new Constraints.Builder()
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build();
 
+        Calendar now = Calendar.getInstance();
+        Calendar nextMidnight = (Calendar) now.clone();
+        nextMidnight.set(Calendar.HOUR_OF_DAY, 0);
+        nextMidnight.set(Calendar.MINUTE, 0);
+        nextMidnight.set(Calendar.SECOND, 0);
+        nextMidnight.set(Calendar.MILLISECOND, 0);
+        nextMidnight.add(Calendar.DAY_OF_MONTH, 1);
+        long initialDelayMs = Math.max(0L, nextMidnight.getTimeInMillis() - now.getTimeInMillis());
+
         PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(
-                ExchangeRateSyncWorker.class, 12, TimeUnit.HOURS)
+                ExchangeRateSyncWorker.class, 24, TimeUnit.HOURS)
+                .setInitialDelay(initialDelayMs, TimeUnit.MILLISECONDS)
                 .setConstraints(constraints)
                 .build();
 
-        WorkManager.getInstance(context.getApplicationContext())
-                .enqueueUniquePeriodicWork(
-                        PERIODIC_WORK_NAME,
-                        ExistingPeriodicWorkPolicy.KEEP,
-                        request
-                );
+        workManager.enqueueUniquePeriodicWork(
+                PERIODIC_WORK_NAME,
+                ExistingPeriodicWorkPolicy.KEEP,
+                request
+        );
     }
 
     public static void triggerImmediateSync(Context context) {

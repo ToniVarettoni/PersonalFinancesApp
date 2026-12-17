@@ -39,7 +39,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="220dp"
                     android:layout_marginBottom="12dp"
-                    android:background="#E2E8F0"
+                    android:background="@color/surface_elevated"
                     android:contentDescription="@string/expense_detail_receipt_content_desc"
                     android:scaleType="centerCrop"
                     android:visibility="gone" />
@@ -73,7 +73,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginVertical="12dp"
-                    android:background="#E2E8F0" />
+                    android:background="@color/border_subtle" />
 
                 <TextView
                     android:id="@+id/tvDetailOriginalAmount"

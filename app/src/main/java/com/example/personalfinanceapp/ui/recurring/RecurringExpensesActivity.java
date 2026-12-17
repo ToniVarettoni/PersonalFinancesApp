@@ -71,11 +71,12 @@ public class RecurringExpensesActivity extends AppCompatActivity {
         CurrencySpinnerAdapter currencyAdapter = new CurrencySpinnerAdapter(this, CurrencyUtils.SUPPORTED_CURRENCIES);
         spCurrency.setAdapter(currencyAdapter);
 
+        List<String> categories = repository.getCategoryNames(sessionManager.getUserId());
         ArrayAdapter<String> categoryAdapter = new ArrayAdapter<>(
-                this, android.R.layout.simple_spinner_item, CurrencyUtils.EXPENSE_CATEGORIES);
+                this, android.R.layout.simple_spinner_item, categories);
         categoryAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spCategory.setAdapter(categoryAdapter);
-        int subsIndex = CurrencyUtils.EXPENSE_CATEGORIES.indexOf("Suscripciones");
+        int subsIndex = categories.indexOf("Suscripciones");
         if (subsIndex >= 0) {
             spCategory.setSelection(subsIndex);
         }

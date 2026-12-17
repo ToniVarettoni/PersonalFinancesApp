@@ -1,5 +1,6 @@
 package com.example.personalfinanceapp.ui.analytics;
 
+import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.widget.ImageView;
@@ -12,13 +13,14 @@ import com.example.personalfinanceapp.data.local.FinanceRepository;
 import com.example.personalfinanceapp.data.local.SessionManager;
 import com.example.personalfinanceapp.data.model.ChartAggregate;
 import com.example.personalfinanceapp.data.remote.QuickChartRequest;
+import com.example.personalfinanceapp.ui.common.BottomNavHelper;
 import com.example.personalfinanceapp.util.ChartBuilderHelper;
-import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.List;
+import java.util.Map;
 
 /**
- * Pantalla de analítica con 3 gráficos generados por QuickChart API (POST /chart).
+ * Pantalla de estadísticas mensuales con 3 gráficos generados por QuickChart API (POST /chart).
  */
 public class AnalyticsActivity extends AppCompatActivity {
 
@@ -31,13 +33,23 @@ public class AnalyticsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_analytics);
 
-        MaterialToolbar toolbar = findViewById(R.id.toolbarAnalytics);
-        toolbar.setNavigationOnClickListener(v -> finish());
-
         ivChartCategory = findViewById(R.id.ivChartCategory);
         ivChartDaily = findViewById(R.id.ivChartDaily);
         ivChartCurrency = findViewById(R.id.ivChartCurrency);
 
+        BottomNavHelper.setup(this, BottomNavHelper.Tab.STATS);
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        BottomNavHelper.setup(this, BottomNavHelper.Tab.STATS);
         loadCharts();
     }
 
@@ -50,8 +62,10 @@ public class AnalyticsActivity extends AppCompatActivity {
         List<ChartAggregate> byCategory = repository.getCurrentMonthSpentByCategory(userId);
         List<ChartAggregate> byDate = repository.getCurrentMonthSpentByDate(userId);
         List<ChartAggregate> byCurrency = repository.getCurrentMonthSpentByCurrency(userId);
+        Map<String, String> categoryColors = repository.getCategoryColorMap(userId);
 
-        loadChartIntoImageView(ChartBuilderHelper.buildCategoryPieChart(byCategory), ivChartCategory);
+        loadChartIntoImageView(
+                ChartBuilderHelper.buildCategoryPieChart(byCategory, categoryColors), ivChartCategory);
         loadChartIntoImageView(
                 ChartBuilderHelper.buildDailyEvolutionBarChart(byDate, baseCurrency), ivChartDaily);
         loadChartIntoImageView(
