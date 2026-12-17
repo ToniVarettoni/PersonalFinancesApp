@@ -181,7 +181,12 @@ public class FinanceRepository {
     public void seedDefaultCategoriesIfEmpty(long userId) {
         if (dbHelper.getCategoriesByUser(userId).isEmpty()) {
             for (String cat : CurrencyUtils.EXPENSE_CATEGORIES) {
-                dbHelper.insertCategory(userId, cat, CurrencyUtils.getCategoryColor(cat));
+                dbHelper.insertCategory(
+                        userId,
+                        cat,
+                        CurrencyUtils.getCategoryColor(cat),
+                        CurrencyUtils.getCategoryEmoji(cat)
+                );
             }
         }
     }
@@ -212,10 +217,18 @@ public class FinanceRepository {
         return map;
     }
 
-    public long addCategory(long userId, String name) {
+    public Map<String, String> getCategoryEmojiMap(long userId) {
+        Map<String, String> map = new HashMap<>();
+        for (Category c : getCategories(userId)) {
+            map.put(c.getName(), c.getEmoji());
+        }
+        return map;
+    }
+
+    public long addCategory(long userId, String name, String emoji) {
         List<Category> existing = dbHelper.getCategoriesByUser(userId);
         String color = CUSTOM_CATEGORY_COLORS[existing.size() % CUSTOM_CATEGORY_COLORS.length];
-        return dbHelper.insertCategory(userId, name, color);
+        return dbHelper.insertCategory(userId, name, color, emoji);
     }
 
     public int deleteCategory(long categoryId) {

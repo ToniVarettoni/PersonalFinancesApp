@@ -24,7 +24,7 @@ import java.util.Map;
 public class FinanceDbHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "personal_finance.db";
-    private static final int DATABASE_VERSION = 2;
+    private static final int DATABASE_VERSION = 3;
 
     // Tabla users
     public static final String TABLE_USERS = "users";
@@ -78,6 +78,7 @@ public class FinanceDbHelper extends SQLiteOpenHelper {
     public static final String COL_CATEGORY_USER_ID = "user_id";
     public static final String COL_CATEGORY_NAME = "name";
     public static final String COL_CATEGORY_COLOR_HEX = "color_hex";
+    public static final String COL_CATEGORY_EMOJI = "emoji";
 
     private static volatile FinanceDbHelper instance;
 
@@ -163,6 +164,7 @@ public class FinanceDbHelper extends SQLiteOpenHelper {
                 + COL_CATEGORY_USER_ID + " INTEGER NOT NULL, "
                 + COL_CATEGORY_NAME + " TEXT NOT NULL, "
                 + COL_CATEGORY_COLOR_HEX + " TEXT NOT NULL, "
+                + COL_CATEGORY_EMOJI + " TEXT NOT NULL DEFAULT '📌', "
                 + "UNIQUE(" + COL_CATEGORY_USER_ID + ", " + COL_CATEGORY_NAME + "), "
                 + "FOREIGN KEY(" + COL_CATEGORY_USER_ID + ") REFERENCES " + TABLE_USERS + "(" + COL_USER_ID + ") ON DELETE CASCADE"
                 + ");");
@@ -172,6 +174,23 @@ public class FinanceDbHelper extends SQLiteOpenHelper {
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
         if (oldVersion < 2) {
             createCategoriesTable(db);
+        } else if (oldVersion < 3) {
+            db.execSQL("ALTER TABLE " + TABLE_CATEGORIES
+                    + " ADD COLUMN " + COL_CATEGORY_EMOJI + " TEXT NOT NULL DEFAULT '📌'");
+            String[][] defaults = {
+                    {"Vivienda", "🏠"},
+                    {"Alimentación", "🍔"},
+                    {"Transporte", "🚗"},
+                    {"Suscripciones", "📺"},
+                    {"Ocio", "🎮"},
+                    {"Salud", "💊"},
+                    {"Otros", "📦"}
+            };
+            for (String[] pair : defaults) {
+                ContentValues cv = new ContentValues();
+                cv.put(COL_CATEGORY_EMOJI, pair[1]);
+                db.update(TABLE_CATEGORIES, cv, COL_CATEGORY_NAME + " = ?", new String[]{pair[0]});
+            }
         }
     }
 
@@ -589,12 +608,13 @@ public class FinanceDbHelper extends SQLiteOpenHelper {
 
     // ==================== CATEGORIES ====================
 
-    public long insertCategory(long userId, String name, String colorHex) {
+    public long insertCategory(long userId, String name, String colorHex, String emoji) {
         SQLiteDatabase db = getWritableDatabase();
         ContentValues values = new ContentValues();
         values.put(COL_CATEGORY_USER_ID, userId);
         values.put(COL_CATEGORY_NAME, name.trim());
         values.put(COL_CATEGORY_COLOR_HEX, colorHex);
+        values.put(COL_CATEGORY_EMOJI, emoji != null ? emoji : "📌");
         return db.insertWithOnConflict(TABLE_CATEGORIES, null, values, SQLiteDatabase.CONFLICT_IGNORE);
     }
 
@@ -615,7 +635,8 @@ public class FinanceDbHelper extends SQLiteOpenHelper {
                         cursor.getLong(cursor.getColumnIndexOrThrow(COL_CATEGORY_ID)),
                         cursor.getLong(cursor.getColumnIndexOrThrow(COL_CATEGORY_USER_ID)),
                         cursor.getString(cursor.getColumnIndexOrThrow(COL_CATEGORY_NAME)),
-                        cursor.getString(cursor.getColumnIndexOrThrow(COL_CATEGORY_COLOR_HEX))
+                        cursor.getString(cursor.getColumnIndexOrThrow(COL_CATEGORY_COLOR_HEX)),
+                        cursor.getString(cursor.getColumnIndexOrThrow(COL_CATEGORY_EMOJI))
                 ));
             }
         }

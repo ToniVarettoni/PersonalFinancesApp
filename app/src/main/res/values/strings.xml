@@ -187,7 +187,7 @@
     <string name="notification_budget_message">Tu saldo disponible es %1$s (menos del 20 %% del presupuesto mensual).</string>
     <!-- Dialog Exchange Rates & Converter -->
     <string name="rates_dialog_title">Calculadora de Divisas</string>
-    <string name="rates_dialog_subtitle">Moneda Base: %1$s (Frankfurter API)</string>
+    <string name="rates_dialog_subtitle">Moneda Base: %1$s</string>
     <string name="rates_dialog_hint_amount">Monto</string>
     <string name="rates_dialog_label_from">De:</string>
     <string name="rates_dialog_btn_sync">Sincronizar</string>
@@ -234,4 +234,9 @@
     <string name="rates_screen_toolbar_title">Tasas de Cambio</string>
     <string name="rates_screen_updating">Actualizando tasas...</string>
     <string name="rates_screen_updated_at">Actualizado: %1$s</string>
+
+    <!-- Emoji Picker & Save Changes -->
+    <string name="expense_settings_btn_save_changes">Guardar cambios</string>
+    <string name="expense_settings_changes_saved">Cambios guardados</string>
+    <string name="expense_settings_emoji_picker_title">Elige un emoji para %1$s</string>
 </resources>

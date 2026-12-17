@@ -162,7 +162,8 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
         tvEmptyExpenses.setVisibility(View.GONE);
-        ExpenseCustomAdapter adapter = new ExpenseCustomAdapter(this, recent, baseCurrency);
+        Map<String, String> emojiMap = repository.getCategoryEmojiMap(userId);
+        ExpenseCustomAdapter adapter = new ExpenseCustomAdapter(this, recent, baseCurrency, emojiMap);
         for (int i = 0; i < adapter.getCount(); i++) {
             final Expense expense = adapter.getItem(i);
             View row = adapter.getView(i, null, llRecentExpenses);

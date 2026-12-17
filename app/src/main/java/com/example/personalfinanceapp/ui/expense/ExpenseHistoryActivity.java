@@ -19,6 +19,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Historial de gastos utilizando ListView + ExpenseCustomAdapter (BaseAdapter).
@@ -77,7 +78,8 @@ public class ExpenseHistoryActivity extends AppCompatActivity {
         } else {
             tvEmpty.setVisibility(View.GONE);
             lvExpenses.setVisibility(View.VISIBLE);
-            ExpenseCustomAdapter adapter = new ExpenseCustomAdapter(this, currentExpenses, baseCurrency);
+            Map<String, String> emojiMap = repository.getCategoryEmojiMap(userId);
+            ExpenseCustomAdapter adapter = new ExpenseCustomAdapter(this, currentExpenses, baseCurrency, emojiMap);
             lvExpenses.setAdapter(adapter);
         }
     }

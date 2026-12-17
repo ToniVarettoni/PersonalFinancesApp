@@ -15,14 +15,24 @@
         android:orientation="horizontal"
         android:padding="12dp">
 
-        <!-- Miniatura del recibo / icono por defecto -->
-        <ImageView
-            android:id="@+id/ivItemReceipt"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
-            android:background="@color/surface_elevated"
-            android:contentDescription="@string/item_expense_receipt_desc"
-            android:scaleType="centerCrop" />
+        <!-- Emoji asociado a la categoría -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            app:cardBackgroundColor="@color/surface_elevated"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/border_subtle"
+            app:strokeWidth="1dp">
+
+            <TextView
+                android:id="@+id/tvItemCategoryEmoji"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="📦"
+                android:textSize="22sp" />
+        </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
             android:layout_width="0dp"

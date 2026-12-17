@@ -8,15 +8,17 @@ public class Category {
     private long userId;
     private String name;
     private String colorHex;
+    private String emoji;
 
     public Category() {
     }
 
-    public Category(long id, long userId, String name, String colorHex) {
+    public Category(long id, long userId, String name, String colorHex, String emoji) {
         this.id = id;
         this.userId = userId;
         this.name = name;
         this.colorHex = colorHex;
+        this.emoji = emoji;
     }
 
     public long getId() {
@@ -49,5 +51,13 @@ public class Category {
 
     public void setColorHex(String colorHex) {
         this.colorHex = colorHex;
+    }
+
+    public String getEmoji() {
+        return emoji;
+    }
+
+    public void setEmoji(String emoji) {
+        this.emoji = emoji;
     }
 }

@@ -23,8 +23,16 @@ public final class CurrencyUtils {
             "Vivienda", "Alimentación", "Transporte", "Suscripciones", "Ocio", "Salud", "Otros"
     ));
 
+    public static final List<String> EMOJI_CHOICES = Collections.unmodifiableList(Arrays.asList(
+            "🏠", "🍔", "🚗", "📺", "🎮", "💊", "📦", "☕",
+            "🍕", "🛒", "✈️", "🚌", "🚕", "⚡", "💡", "📱",
+            "💻", "🎵", "🎬", "🏋️", "👕", "👟", "📚", "🎓",
+            "🐶", "🎁", "💳", "💰", "🍺", "🏖️", "💼", "🔧"
+    ));
+
     private static final Map<String, String> CURRENCY_TO_COUNTRY = new HashMap<>();
     private static final Map<String, String> CATEGORY_COLORS = new HashMap<>();
+    private static final Map<String, String> CATEGORY_EMOJIS = new HashMap<>();
 
     static {
         CURRENCY_TO_COUNTRY.put("USD", "us");
@@ -71,6 +79,14 @@ public final class CurrencyUtils {
         CATEGORY_COLORS.put("Ocio", "#06B6D4");          // Cían / Turquesa
         CATEGORY_COLORS.put("Salud", "#EF4444");         // Rojo Coral
         CATEGORY_COLORS.put("Otros", "#6B7280");         // Gris Neutro
+
+        CATEGORY_EMOJIS.put("Vivienda", "🏠");
+        CATEGORY_EMOJIS.put("Alimentación", "🍔");
+        CATEGORY_EMOJIS.put("Transporte", "🚗");
+        CATEGORY_EMOJIS.put("Suscripciones", "📺");
+        CATEGORY_EMOJIS.put("Ocio", "🎮");
+        CATEGORY_EMOJIS.put("Salud", "💊");
+        CATEGORY_EMOJIS.put("Otros", "📦");
     }
 
     private CurrencyUtils() {
@@ -106,5 +122,13 @@ public final class CurrencyUtils {
         }
         String color = CATEGORY_COLORS.get(category);
         return color != null ? color : "#6B7280";
+    }
+
+    public static String getCategoryEmoji(String category) {
+        if (category == null) {
+            return "📦";
+        }
+        String emoji = CATEGORY_EMOJIS.get(category);
+        return emoji != null ? emoji : "📌";
     }
 }

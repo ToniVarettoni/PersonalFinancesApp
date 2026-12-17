@@ -1,7 +1,6 @@
 package com.example.personalfinanceapp.ui.expense;
 
 import android.content.Context;
-import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,22 +17,30 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
- * Custom BaseAdapter para el ListView del historial de gastos con carga multimedia vía Glide.
+ * Custom BaseAdapter para el ListView del historial de gastos con emoji de categoría y bandera vía Glide.
  */
 public class ExpenseCustomAdapter extends BaseAdapter {
 
     private final Context context;
     private final List<Expense> expenses;
     private final String baseCurrency;
+    private final Map<String, String> categoryEmojis;
     private final LayoutInflater inflater;
     private final SimpleDateFormat dateFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault());
 
     public ExpenseCustomAdapter(Context context, List<Expense> expenses, String baseCurrency) {
+        this(context, expenses, baseCurrency, null);
+    }
+
+    public ExpenseCustomAdapter(Context context, List<Expense> expenses, String baseCurrency,
+                                Map<String, String> categoryEmojis) {
         this.context = context;
         this.expenses = expenses;
         this.baseCurrency = baseCurrency;
+        this.categoryEmojis = categoryEmojis;
         this.inflater = LayoutInflater.from(context);
     }
 
@@ -58,7 +65,7 @@ public class ExpenseCustomAdapter extends BaseAdapter {
         if (convertView == null) {
             convertView = inflater.inflate(R.layout.item_expense, parent, false);
             holder = new ViewHolder();
-            holder.ivReceipt = convertView.findViewById(R.id.ivItemReceipt);
+            holder.tvEmoji = convertView.findViewById(R.id.tvItemCategoryEmoji);
             holder.ivFlag = convertView.findViewById(R.id.ivItemFlag);
             holder.tvTitle = convertView.findViewById(R.id.tvItemTitle);
             holder.tvCategoryDate = convertView.findViewById(R.id.tvItemCategoryDate);
@@ -80,31 +87,32 @@ public class ExpenseCustomAdapter extends BaseAdapter {
         holder.tvConvertedAmount.setText("= " + CurrencyUtils.formatAmount(
                 expense.getAmountConverted(), baseCurrency));
 
-        // 1. Bandera de la divisa cargada con Glide desde flagcdn.com
+        // Emoji de la categoría
+        String emoji = resolveEmoji(expense.getCategory());
+        holder.tvEmoji.setText(emoji);
+
+        // Bandera de la divisa cargada con Glide desde flagcdn.com
         Glide.with(context)
                 .load(CurrencyUtils.getFlagUrl(expense.getCurrencyCode()))
                 .placeholder(android.R.drawable.ic_menu_mapmode)
                 .error(android.R.drawable.ic_menu_mapmode)
                 .into(holder.ivFlag);
 
-        // 2. Miniatura de foto adjunta (o icono por defecto si no tiene foto)
-        if (expense.getImageUri() != null && !expense.getImageUri().isEmpty()) {
-            Glide.with(context)
-                    .load(Uri.parse(expense.getImageUri()))
-                    .placeholder(android.R.drawable.ic_menu_gallery)
-                    .error(android.R.drawable.ic_menu_gallery)
-                    .centerCrop()
-                    .into(holder.ivReceipt);
-        } else {
-            Glide.with(context).clear(holder.ivReceipt);
-            holder.ivReceipt.setImageResource(android.R.drawable.ic_menu_gallery);
-        }
-
         return convertView;
     }
 
+    private String resolveEmoji(String category) {
+        if (categoryEmojis != null && categoryEmojis.containsKey(category)) {
+            String emoji = categoryEmojis.get(category);
+            if (emoji != null && !emoji.isEmpty()) {
+                return emoji;
+            }
+        }
+        return CurrencyUtils.getCategoryEmoji(category);
+    }
+
     private static class ViewHolder {
-        ImageView ivReceipt;
+        TextView tvEmoji;
         ImageView ivFlag;
         TextView tvTitle;
         TextView tvCategoryDate;
