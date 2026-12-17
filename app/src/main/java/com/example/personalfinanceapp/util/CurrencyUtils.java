@@ -13,10 +13,7 @@ import java.util.Map;
 public final class CurrencyUtils {
 
     public static final List<String> SUPPORTED_CURRENCIES = Collections.unmodifiableList(Arrays.asList(
-            "EUR", "USD", "GBP", "MXN", "JPY", "CAD", "CHF", "BRL", "AUD", "CNY",
-            "COP", "ARS", "CLP", "PEN", "SEK", "NOK", "DKK", "PLN", "CZK", "HUF",
-            "TRY", "INR", "IDR", "KRW", "SGD", "HKD", "NZD", "THB", "ZAR", "ILS",
-            "PHP", "MYR", "RON", "BGN", "ISK"
+            "EUR", "USD", "GBP", "MXN", "JPY", "CAD", "BRL", "CNY", "ARS", "KRW", "ZAR"
     ));
 
     public static final List<String> EXPENSE_CATEGORIES = Collections.unmodifiableList(Arrays.asList(
